@@ -76,7 +76,7 @@
   #targets .tg { pointer-events: none; cursor: default; }
   .stage { cursor: default; }
 </style>
-</head>
+<!--nocursor--><script>if (/[?&]nocursor\b/.test(location.search)) document.documentElement.classList.add('nocursor');</script><style>.nocursor .cursor { display: none !important; }</style></head>
 <body>
   <div class="stage" id="stage" aria-label="Scaled Cognition website prototype" role="region">
     <div class="scroller" id="scroller">
