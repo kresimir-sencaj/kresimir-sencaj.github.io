@@ -161,3 +161,34 @@ html.focusing .project-slider, html.focusing .work-section .project-list { visib
   .page--work .project-list__masonry-header > .project-list__item:nth-child(n+7) .project-card__description,
   .page--work .project-list__masonry-body .project-list__item .project-card__description { overflow: visible; -webkit-line-clamp: unset; display: block; margin-top: 4px; min-height: 0; }
 }
+
+/* Book a call button on every service (user 2026-12-24) */
+.btn.cta { background: var(--color-primary); border-color: var(--color-primary); color: var(--color-white); padding: 16px 32px; font-size: 18px; text-align: center; }
+.btn.cta:hover { background: var(--color-black-100); border-color: var(--color-black-100); }
+.btn:focus-visible, .industries-section__link:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 4px; }
+.service-cta { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; margin-bottom: 28px; }
+@media (min-width: 992px) { .service-cta { gap: 24px; margin-bottom: 0; } .service-cta .btn { position: sticky; top: 110px; } }
+.accordion-item__footer .btn.cta { margin-bottom: 28px; }
+
+/* How I work: every column has its line on the left, the third one included */
+@media (min-width: 992px) { .delivering-result-item[data-v-1bda9961]:nth-of-type(4n+3):after { left: calc(var(--grid-gutter-x) * -2); right: auto; } }
+
+/* Industries: a photo of the project with the client's logo; clicking the row opens the project */
+.industries-section__link { color: inherit; text-decoration: none; }
+@media (min-width: 992px) { .industries-section__item[data-v-53ae8ac6] { cursor: pointer; } }
+.industries-section__logos[data-v-53ae8ac6] { background: #1a1a1a; overflow: hidden; }
+.industry-shot { position: absolute; inset: 0; opacity: 0; transition: opacity .35s; }
+.industries-section__logos[data-v-53ae8ac6] { position: absolute; }
+@media (min-width: 992px) { .industries-section__logos[data-v-53ae8ac6] { position: relative; top: auto; } }
+.industry-shot--on { opacity: 1; }
+.industry-shot > img:first-child { width: 100%; height: 100%; object-fit: cover; transform: scale(1.04); transition: transform 1.2s cubic-bezier(.2, .6, .3, 1); }
+.industry-shot--on > img:first-child { transform: none; }
+.industry-shot::after { content: ""; position: absolute; inset: 0; background: linear-gradient(to top, rgba(0, 0, 0, .86) 0%, rgba(0, 0, 0, .62) 20%, rgba(0, 0, 0, 0) 58%); }
+.industry-shot__logo { position: absolute; z-index: 1; left: 14px; bottom: 14px; width: auto; height: auto; max-width: 52%; max-height: 24px; }
+@media (min-width: 992px) { .industry-shot__logo { left: 40px; bottom: 40px; max-width: 230px; max-height: 50px; } }
+@media (prefers-reduced-motion: reduce) { .industry-shot, .industry-shot > img:first-child { transition: none; } }
+
+/* accordion plus / minus: a plain turn instead of the old keyframes, which could stop half way */
+.accordion-item .accordion-item__icon[data-v-1d7ec815]:before { animation: none; transform: rotate(90deg); transition: transform .25s; }
+.accordion-item--open .accordion-item__icon[data-v-1d7ec815]:before { transform: rotate(0deg); }
+.accordion-item .accordion-item__footer[data-v-1d7ec815] { display: block; }

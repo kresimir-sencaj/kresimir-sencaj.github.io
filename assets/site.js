@@ -1,6 +1,6 @@
 /*
  * Interactive parts of the site in plain JS (replaces the Nuxt/Vue runtime):
- * image loading, home slider, menu overlay, accordions, industries list, cycling galleries, contact form.
+ * image loading, home slider, menu overlay, accordions, industries list, cycling galleries. The booking form is in book.js.
  * Behaviour and timings follow the original components.
  */
 (function () {
@@ -329,7 +329,7 @@
     var items = $$('.industries-section__item', sec), caps = $$('.industries-section__cap', sec);
     var descs = $$('.industries-section__industry-description [data-industry]', sec);
     var desc = $('.industries-section__industry-description', sec), arrow = $('.industries-section__arrow', sec);
-    var logos = $('.industries-section__logos', sec), logoSets = logos ? $$('.industry-logos', logos) : [];
+    var logos = $('.industries-section__logos', sec), logoSets = logos ? $$('.industry-shot', logos) : [];
     var mq = window.matchMedia('(min-width: 992px)'), active = null, io = null;
     var top = function (i) { var b = body.getBoundingClientRect().top; return (caps[i] ? caps[i].getBoundingClientRect().top : b) - b; };
     var measure = function () {
@@ -344,7 +344,7 @@
       body.classList.toggle('industries-section__body--active', active !== null);
       items.forEach(function (li, k) { li.classList.toggle('industries-section__item--active', k === active); });
       descs.forEach(function (d) { d.hidden = +d.dataset.industry !== active; });
-      logoSets.forEach(function (l, k) { l.style.display = k === active ? '' : 'none'; });
+      logoSets.forEach(function (l, k) { l.classList.toggle('industry-shot--on', k === active); });
     };
     var activate = function (i) {
       active = i;
@@ -368,7 +368,13 @@
         items.forEach(function (li) { io.observe(li); });
       }
     };
-    items.forEach(function (li, k) { li.addEventListener('mouseenter', function () { if (mq.matches) activate(k); }); });
+    items.forEach(function (li, k) {
+      var a = $('a', li);
+      li.addEventListener('mouseenter', function () { if (mq.matches) activate(k); });
+      li.addEventListener('focusin', function () { if (mq.matches) activate(k); });
+      if (a) li.addEventListener('click', function (e) { if (mq.matches && !e.target.closest('a')) location.href = a.href; });
+    });
+    list.addEventListener('focusout', function (e) { if (mq.matches && !list.contains(e.relatedTarget)) { active = null; render(); } });
     list.addEventListener('mouseleave', function () { if (mq.matches) { active = null; render(); } });
     if (mq.addEventListener) mq.addEventListener('change', mode); else mq.addListener(mode);
     if ('ResizeObserver' in window) new ResizeObserver(measure).observe(list); else window.addEventListener('resize', measure);
@@ -393,51 +399,6 @@
     });
   }
 
-  // ---- Contact form: validation, growing message box, email app via the sum check (email-guard.js) --
-  function contact() {
-    var form = $('.contact-form');
-    if (!form) return;
-    var scope = 'data-v-85115788';
-    var fields = [
-      { el: $('input[type="text"]', form), rules: ['required'] },
-      { el: $('input[type="email"]', form), rules: ['required', 'email'] },
-      { el: $('textarea', form), rules: ['required'] },
-    ].filter(function (f) { return f.el; });
-    var check = function (f) {
-      var v = f.el.value.trim(), msg = '';
-      if (f.rules.indexOf('required') > -1 && !v) msg = 'Required *';
-      else if (f.rules.indexOf('email') > -1 && v && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)) msg = 'Must be a valid email';
-      var group = f.el.closest('.form-group'), err = $('.form-group__error', group);
-      f.el.classList.toggle('form-control--error', !!msg); f.el.classList.toggle('form-control--margin', !!msg);
-      if (msg) {
-        if (!err) { err = document.createElement('div'); err.className = 'form-group__error form-group__error--left-placement'; group.appendChild(err); }
-        err.textContent = msg;
-      } else if (err) err.remove();
-      return !msg;
-    };
-    fields.forEach(function (f) { f.el.addEventListener('input', function () { if (f.el.classList.contains('form-control--error')) check(f); }); });
-    var ta = $('textarea', form);
-    var grow = function () { ta.style.height = 'auto'; ta.style.height = ta.scrollHeight + 'px'; ta.style.overflow = 'hidden'; };
-    if (ta) { ta.addEventListener('input', grow); grow(); }
-    var original = form.innerHTML, busy = false;
-    form.addEventListener('submit', function (e) {
-      e.preventDefault();
-      if (busy) return;
-      var ok = fields.map(check).every(Boolean);
-      if (!ok || !window.emailGuard) return;
-      busy = true;
-      var btn = $('.contact-form__submit', form);
-      if (btn) { btn.classList.add('btn--loading'); btn.disabled = true; }
-      window.emailGuard.compose({ name: fields[0].el.value, email: fields[1].el.value, message: fields[2].el.value }).then(function () {
-        form.innerHTML = '<div ' + scope + '="" class="contact-form__success success-message"><p ' + scope + '="" class="lead-text success-message__text">Your email app should now be open with your message.<br>Send it from there and I’ll get back to you.</p> <button ' + scope + '="" type="button" class="btn">Got it</button></div>';
-        $('.btn', form).addEventListener('click', function () { form.innerHTML = original; busy = false; contactReset(); });
-      }, function (err) {
-        if (err && err.message) alert(err.message);
-      }).then(function () { busy = false; if (btn) { btn.classList.remove('btn--loading'); btn.disabled = false; } });
-    });
-    var contactReset = function () { form.replaceWith(form.cloneNode(true)); contact(); };
-  }
-
   // ---- header: hides while scrolling down, comes back as soon as you scroll up ----------------------
   function header() {
     var h = $('.app-header'); if (!h) return;
@@ -455,6 +416,6 @@
     }, { passive: true });
   }
 
-  function start() { focus(); images(); slider(); menu(); accordions(); industries(); cycling(); contact(); header(); }
+  function start() { focus(); images(); slider(); menu(); accordions(); industries(); cycling(); header(); }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
 })();

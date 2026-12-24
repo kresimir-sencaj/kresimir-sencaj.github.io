@@ -1,0 +1,110 @@
+/* Contact page: Book a call. Project, time, details; sent with Web3Forms */
+(function () {
+  'use strict';
+  // Paste the Web3Forms access key here. While it is empty, the form opens the visitor's email app instead of sending.
+  var KEY = '';
+  var B = '../', $ = function (s, r) { return (r || document).querySelector(s); }, $$ = function (s, r) { return [].slice.call((r || document).querySelectorAll(s)); };
+  var bk = $('#book'); if (!bk) return;
+  var form = $('form', bk), steps = $$('[data-step]', form), nav = $$('.bk__steps button', bk), at = 0, most = 0;
+  var st = { need: [], have: '', when: '', budget: '', day: '', slot: null, write: false };
+  var val = function (n) { return form.elements[n].value.trim(); };
+  var ZONE = 'Europe/Zagreb', HOURS = [9, 10, 11, 13, 14, 15, 16, 17], OFF = ['12-25', '12-26', '01-01', '01-06', '05-01', '05-30', '06-22', '08-05', '08-15', '11-01', '11-18'];   // my working hours and public holidays
+  var mine; try { mine = Intl.DateTimeFormat().resolvedOptions().timeZone; } catch (e) {} mine = mine || ZONE;
+  var fmt = function (d, o, z) { o.timeZone = z || mine; return new Intl.DateTimeFormat('en-GB', o).format(d); };
+  // an hour in Zagreb as a moment in time (handles summer time)
+  var zagreb = function (y, m, d, h) { var u = Date.UTC(y, m, d, h), seen = +fmt(new Date(u), { hour: '2-digit', hourCycle: 'h23' }, ZONE); return new Date(u - ((seen - h + 24) % 24) * 36e5); };
+  var slots = (function () {
+    var out = [], days = 0, now = new Date();
+    for (var i = 1; days < 10 && i < 40; i++) {
+      var d = new Date(Date.UTC(now.getFullYear(), now.getMonth(), now.getDate() + i)), w = d.getUTCDay(), md = d.toISOString().slice(5, 10);
+      if (!w || w === 6 || OFF.indexOf(md) > -1) continue;
+      days++; HOURS.forEach(function (h) { var s = zagreb(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate(), h); var l = +fmt(s, { hour: '2-digit', hourCycle: 'h23' }); if (s - now > 18 * 36e5 && l > 6 && l < 22) out.push(s); });
+    }
+    return out;
+  })();
+  var dayOf = function (s) { return fmt(s, { weekday: 'short', day: 'numeric', month: 'short' }); }, timeOf = function (s) { return fmt(s, { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }); };
+  var days = slots.map(dayOf).filter(function (d, i, a) { return a.indexOf(d) === i; }).slice(0, 10);
+  var chip = function (t, on, f) { var b = document.createElement('button'); b.type = 'button'; b.textContent = t; b.setAttribute('aria-pressed', !!on); b.onclick = f; return b; };
+  var place = mine.split('/').pop().replace(/_/g, ' ');
+  $('#tz').textContent = mine === ZONE ? '30 minutes' : '30 minutes, in your time (' + place + ')';
+  var drawTime = function () {
+    var D = $('#days'), T = $('#times'); D.textContent = ''; T.textContent = '';
+    days.forEach(function (d) { D.appendChild(chip(d, d === st.day, function () { st.day = d; st.slot = null; st.write = false; drawTime(); paint(); var x = $$('button', D)[days.indexOf(d)]; x.focus(); })); });
+    $('#tf').hidden = !st.day;
+    slots.filter(function (s) { return dayOf(s) === st.day; }).forEach(function (s, i) { T.appendChild(chip(timeOf(s), s === st.slot, function () { st.slot = s; drawTime(); paint(); $$('button', T)[i].focus(); })); });
+  };
+
+  var LIKE = { 'product-design': ['eventwise', 'EventWise'], 'design-systems': ['threatnote', 'ThreatNote'], 'web-development': ['scaled-website', 'Scaled Cognition website'], 'native-mobile': ['motr', 'MOTR'], 'hybrid-apps': ['ambiente', 'Ambiente'], 'brand-identity': ['selfsia', 'SelfSia'], editorial: ['whitepaper', 'Scaled Cognition whitepaper'] };
+  // "What do you have today?" follows the first service picked
+  var HAVE = { 'design-systems': ['No system yet', 'Some components', 'A system to improve'], 'web-development': ['No website yet', 'A design', 'A live website'], 'native-mobile': ['An idea', 'A design', 'A live app'], 'hybrid-apps': ['An idea', 'A design', 'A live app'],
+    'brand-identity': ['No brand yet', 'A logo', 'A brand to refresh'], editorial: ['Raw content', 'Finished text', 'An old document'] };
+  var drawHave = function () {
+    var g = $('[data-k=have]', form), L = HAVE[st.need[0]] || ['An idea', 'Sketches or a brief', 'A design', 'A live product'];
+    if (L.indexOf(st.have) < 0) st.have = '';
+    g.textContent = ''; L.forEach(function (t) { g.appendChild(chip(t, t === st.have, function () { st.have = st.have === t ? '' : t; $$('button', g).forEach(function (x) { x.setAttribute('aria-pressed', x.textContent === st.have); }); paint(); })); });
+  };
+  var names = function () { return st.need.map(function (k) { return $('[data-need=' + k + ']', form).dataset.n; }); };
+  var call = function () { return st.write ? 'By email' : st.slot ? dayOf(st.slot) + ', ' + timeOf(st.slot) : st.day; };
+  var rows = function () { return [['Project', names().join(', ')], ['Today', st.have], ['Start', st.when], ['Budget', st.budget], ['Call', call()], ['Name', val('name')], ['Email', val('email')]]; };
+  var paint = function () {
+    var p = $('.bk__sum > p', bk), like = st.need.map(function (k) { return LIKE[k]; }).filter(Boolean)[0]; p.textContent = '';
+    if (!st.need.length) p.textContent = 'This fills in as you choose.';
+    else if (like) { var a = document.createElement('a'); a.className = 'bk__link'; a.target = '_blank'; a.href = B + 'project/' + like[0] + '/index.html'; a.textContent = like[1]; p.append('A project like this: ', a); }
+    else p.textContent = 'That’s fine. We can work it out on the call.';
+    var dl = $('.bk__sum dl', bk); dl.textContent = '';
+    rows().forEach(function (r, i) { if (i > 4 && !r[1]) return; var d = document.createElement('div'), t = document.createElement('dt'), v = document.createElement('dd'); t.textContent = r[0]; v.textContent = r[1] || '–'; d.append(t, v); dl.append(d); });
+  };
+  var say = function (n, m) { $('.bk__next em', steps[n]).textContent = m; };
+  var ready = function (n) {
+    if (n === 0 && !st.need.length) { say(0, 'Pick what you need first.'); return false; }
+    if (n === 1 && !st.slot && !st.write) { say(1, st.day ? 'Pick a time.' : 'Pick a day and a time.'); return false; }
+    say(n, ''); return true;
+  };
+  var go = function (n, quiet) {
+    for (var i = at; i < n; i++) if (!ready(i)) { n = i; break; }
+    at = n; most = Math.max(most, n);
+    steps.forEach(function (s, i) { s.hidden = i !== n; });
+    nav.forEach(function (b, i) { b.disabled = i > most; b.classList.toggle('dn', i < most && i !== n); if (i === n) b.setAttribute('aria-current', 'step'); else b.removeAttribute('aria-current'); });
+    if (!quiet) { var f = $('button,input', steps[n]); if (f) f.focus({ preventScroll: true }); if (bk.getBoundingClientRect().top < -40) bk.scrollIntoView(); }
+  };
+  nav.forEach(function (b, i) { b.onclick = function () { go(i); }; });
+  $$('[data-go]', form).forEach(function (b) { b.onclick = function () { go(+b.dataset.go); }; });
+  $('#nocall').onclick = function () { st.write = true; st.day = ''; st.slot = null; drawTime(); paint(); go(2); };
+  $$('[data-need]', form).forEach(function (b) { b.onclick = function () { var k = b.dataset.need, i = st.need.indexOf(k); if (i < 0) st.need.push(k); else st.need.splice(i, 1); b.setAttribute('aria-pressed', i < 0); say(0, ''); drawHave(); paint(); }; });
+  $$('.bk__chips[data-k]', form).forEach(function (g) { $$('button', g).forEach(function (b) { b.onclick = function () { var k = g.dataset.k; st[k] = st[k] === b.textContent ? '' : b.textContent; $$('button', g).forEach(function (x) { x.setAttribute('aria-pressed', x.textContent === st[k]); }); paint(); }; }); });
+  var ERR = { name: function (v) { return v ? '' : 'Please add your name.'; }, email: function (v) { return !v ? 'Please add your email so I can reply.' : /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v) ? '' : 'This address looks incomplete.'; } };
+  var check = function (n) { var m = ERR[n](val(n)), f = form.elements[n]; if (m) f.setAttribute('aria-invalid', 'true'); else f.removeAttribute('aria-invalid'); $('#e-' + n).textContent = m; return !m; };
+  form.addEventListener('input', function (e) { if (e.target.getAttribute('aria-invalid')) check(e.target.name); paint(); });
+
+  var done = function (title, text) {
+    var d = document.createElement('div'); d.className = 'bk__done'; d.setAttribute('role', 'status'); d.tabIndex = -1;
+    var h = document.createElement('h2'), p = document.createElement('p'); h.textContent = title; p.textContent = text; d.append(h, p);
+    form.replaceWith(d); nav.forEach(function (b) { b.disabled = true; b.removeAttribute('aria-current'); b.classList.add('dn'); }); d.focus(); return d;
+  };
+  form.addEventListener('submit', function (e) {
+    e.preventDefault();
+    if (at < 2) return go(at + 1);
+    var bad = ['name', 'email'].filter(function (n) { return !check(n); }); if (bad[0]) return form.elements[bad[0]].focus();
+    var first = val('name').split(' ')[0], btn = $('[type=submit]', form);
+    var data = { Project: names().join(', '), Today: st.have, Start: st.when, Budget: st.budget, Call: st.write ? 'Rather write' : call() + ' (' + place + ')' };
+    if (st.slot) data['Call in Zagreb time'] = fmt(st.slot, { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }, ZONE);
+    data.Company = val('company'); data.Link = val('link'); data.Notes = val('notes');
+    Object.keys(data).forEach(function (k) { if (!data[k]) delete data[k]; });
+    if (!KEY) {
+      var text = Object.keys(data).map(function (k) { return k + ': ' + data[k]; }).join('\n');
+      return window.emailGuard.compose({ name: val('name'), email: val('email'), message: text }).then(function () { say(2, 'Your email app should be open with the request. Send it from there.'); }, function () {});
+    }
+    btn.disabled = true; btn.textContent = 'Sending…'; say(2, '');
+    var body = Object.assign({ access_key: KEY, subject: (st.write ? 'Project request from ' : 'Call request from ') + val('name'), from_name: 'Portfolio', name: val('name'), email: val('email'), botcheck: form.elements.botcheck.value }, data);
+    fetch('https://api.web3forms.com/submit', { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify(body) })
+      .then(function (r) { return r.json(); }).then(function (r) {
+        if (!r.success) throw 0;
+        if (window.gtag) gtag('event', 'generate_lead');
+        done('Thank you, ' + first, st.write ? 'I have your message and will reply by email.' : 'I have your request for ' + call() + '. I’ll confirm the time by email and send you a call link.');
+      }).catch(function () { btn.disabled = false; btn.textContent = 'Send request'; say(2, 'It did not send. Your answers are still here, so please try again.'); });
+  });
+  var want = new URLSearchParams(location.search).get('service'), w = want && /^[a-z-]+$/.test(want) && $('[data-need=' + want + ']', form);
+  drawHave();
+  if (w) { w.click(); if (want !== 'unsure') $('h1', bk).textContent = 'Book a call about ' + ({ 'web-development': 'your website', 'native-mobile': 'your mobile app', 'hybrid-apps': 'your hybrid app', 'brand-identity': 'your brand', editorial: 'your documents' }[want] || w.dataset.n.toLowerCase()); }
+  drawTime(); paint(); go(0, true);
+})();
