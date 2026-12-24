@@ -53,7 +53,7 @@
   var call = function () { return st.write ? 'By email' : st.slot ? dayOf(st.slot) + ', ' + timeOf(st.slot) : st.day; };
   var rows = function () { return [['Project', names().join(', ')], ['Today', st.have], ['Start', st.when], ['Budget', st.budget], ['Call', call()], ['Name', val('name')], ['Email', val('email')]]; };
   var paint = function () {
-    var p = $('.bk__sum > p', bk), like = st.need.map(function (k) { return LIKE[key(k)]; }).filter(Boolean)[0]; p.textContent = '';
+    var p = $('.bk__sum > p', bk), like = st.need.map(function (k) { return LIKE[key(k)]; }).filter(Boolean).pop(); p.textContent = '';
     if (!st.need.length) p.textContent = 'This fills in as you choose.';
     else if (like) { var a = document.createElement('a'); a.className = 'bk__link'; a.target = '_blank'; a.href = B + 'project/' + like[0] + '/index.html'; a.textContent = like[1]; p.append('A project like this: ', a); }
     var dl = $('.bk__sum dl', bk); dl.textContent = '';
@@ -141,7 +141,12 @@
   var label = function () { $('[type=submit]', form).textContent = BOOK && !st.write ? 'Book the call' : 'Send request'; };
   var want = new URLSearchParams(location.search).get('service'), w = want && /^[a-z-]+$/.test(want) && $('[data-need=' + (ds ? 'product-design' : want) + ']', form);
   drawHave();
-  if (w) { w.click(); $('h1', bk).textContent = 'Book a call about ' + ({ 'design-systems': 'design systems', 'web-development': 'your website', 'native-mobile': 'your mobile app', 'hybrid-apps': 'your hybrid app', 'brand-identity': 'your brand', editorial: 'your documents' }[want] || w.dataset.n.toLowerCase()); }
+  if (w) {
+    // the title names the linked service only while that service is still picked
+    var h1 = $('h1', bk), plain = h1.textContent, about = 'Book a call about ' + ({ 'design-systems': 'design systems', 'web-development': 'your website', 'native-mobile': 'your mobile app', 'hybrid-apps': 'your hybrid app', 'brand-identity': 'your brand', editorial: 'your documents' }[want] || w.dataset.n.toLowerCase());
+    form.addEventListener('click', function () { h1.textContent = w.getAttribute('aria-pressed') === 'true' ? about : plain; });
+    w.click();
+  }
   if (BOOK) { $('.bk__after p', bk).textContent = 'You get a calendar invitation with a Google Meet link straight away.'; refresh(); }
   drawTime(); paint(); go(0, true);
 })();
