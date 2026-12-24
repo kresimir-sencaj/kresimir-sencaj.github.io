@@ -2,7 +2,7 @@
 (function () {
   'use strict';
   // Paste the web address of the Google script here (ends in /exec). While it is empty, the form opens the visitor's email app instead.
-  var BOOK = '';
+  var BOOK = 'https://script.google.com/macros/s/AKfycby6TC5ND2ptut-vvt-hDlDvJiQNndCijjhVpb98vYrxjt6WpIZAV3jex9o39AA_G9Q04g/exec';
   var B = '../', $ = function (s, r) { return (r || document).querySelector(s); }, $$ = function (s, r) { return [].slice.call((r || document).querySelectorAll(s)); };
   var bk = $('#book'); if (!bk) return;
   var form = $('form', bk), steps = $$('[data-step]', form), nav = $$('.bk__steps button', bk), at = 0, most = 0;
