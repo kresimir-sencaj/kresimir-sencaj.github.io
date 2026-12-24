@@ -13,27 +13,28 @@
   var fmt = function (d, o, z) { o.timeZone = z || mine; return new Intl.DateTimeFormat('en-GB', o).format(d); };
   // an hour in Zagreb as a moment in time (handles summer time)
   var zagreb = function (y, m, d, h) { var u = Date.UTC(y, m, d, h), seen = +fmt(new Date(u), { hour: '2-digit', hourCycle: 'h23' }, ZONE); return new Date(u - ((seen - h + 24) % 24) * 36e5); };
-  var slots = (function () {
+  var all = (function () {
     var out = [], days = 0, now = new Date();
     for (var i = 1; days < 10 && i < 40; i++) {
       var d = new Date(Date.UTC(now.getFullYear(), now.getMonth(), now.getDate() + i)), w = d.getUTCDay(), md = d.toISOString().slice(5, 10);
       if (!w || w === 6 || OFF.indexOf(md) > -1) continue;
-      days++; HOURS.forEach(function (h) { var s = zagreb(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate(), h); var l = +fmt(s, { hour: '2-digit', hourCycle: 'h23' }); if (s - now > 18 * 36e5 && l > 6 && l < 22) out.push(s); });
+      days++; HOURS.forEach(function (h) { var s = zagreb(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate(), h); if (s - now > 18 * 36e5) out.push(s); });
     }
     return out;
   })();
   var dayOf = function (s) { return fmt(s, { weekday: 'short', day: 'numeric', month: 'short' }); }, timeOf = function (s) { return fmt(s, { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }); };
-  var days, listDays = function () { days = slots.map(dayOf).filter(function (d, i, a) { return a.indexOf(d) === i; }).slice(0, 10); };
+  // night hours are hidden, unless a zone would then have nothing left
+  var slots, days, listDays = function () { slots = all.filter(function (s) { var l = +fmt(s, { hour: '2-digit', hourCycle: 'h23' }); return l > 6 && l < 22; }); if (!slots.length) slots = all; days = slots.map(dayOf).filter(function (d, i, a) { return a.indexOf(d) === i; }).slice(0, 10); };
   listDays();
   var chip = function (t, on, f) { var b = document.createElement('button'); b.type = 'button'; b.textContent = t; b.setAttribute('aria-pressed', !!on); b.onclick = f; return b; };
-  var place = mine.split('/').pop().replace(/_/g, ' ');
+  var city = function (z) { return z.split('/').pop().replace(/_/g, ' '); }, offset = function (d, z) { try { var o = new Intl.DateTimeFormat('en-GB', { timeZone: z, timeZoneName: 'shortOffset' }).formatToParts(d).filter(function (x) { return x.type === 'timeZoneName'; })[0]; return o ? ' (' + o.value + ')' : ''; } catch (e) { return ''; } };
   // "Zagreb time (GMT+1)": the offset is the one on the chosen day, so summer time is right too
-  var zoneName = function (d) { var o = new Intl.DateTimeFormat('en-GB', { timeZone: mine, timeZoneName: 'shortOffset' }).formatToParts(d).filter(function (x) { return x.type === 'timeZoneName'; })[0]; return place + ' time' + (o ? ' (' + o.value + ')' : ''); };
+  var zoneName = function (d) { return city(mine) + ' time' + offset(d, mine); };
   var drawTime = function () {
     var D = $('#days'), T = $('#times'); D.textContent = ''; T.textContent = '';
     days.forEach(function (d) { D.appendChild(chip(d, d === st.day, function () { st.day = d; st.slot = null; st.write = false; drawTime(); paint(); var x = $$('button', D)[days.indexOf(d)]; x.focus(); })); });
     $('#tf').hidden = !st.day;
-    var one = slots.filter(function (s) { return dayOf(s) === st.day; })[0]; if (one) $('#tz').textContent = zoneName(one) + ', 30 minutes';
+    var one = slots.filter(function (s) { return dayOf(s) === st.day; })[0]; if (one) $('#tz').textContent = '30 minutes, ' + zoneName(one);
     slots.filter(function (s) { return dayOf(s) === st.day; }).forEach(function (s, i) { T.appendChild(chip(timeOf(s), +s === +st.slot, function () { st.slot = s; drawTime(); paint(); $$('button', T)[i].focus(); })); });
   };
 
@@ -68,11 +69,27 @@
     nav.forEach(function (b, i) { b.disabled = i > most; b.classList.toggle('dn', i < most && i !== n); if (i === n) b.setAttribute('aria-current', 'step'); else b.removeAttribute('aria-current'); });
     if (!quiet) { var f = $('button,input', steps[n]); if (f) f.focus({ preventScroll: true }); if (bk.getBoundingClientRect().top < -40) bk.scrollIntoView(); }
   };
+  // time zone menu: the visitor's own zone is chosen, any other can be picked
+  (function () {
+    var sel = $('#zone'), now = new Date(), zones = Intl.supportedValuesOf ? Intl.supportedValuesOf('timeZone') : [];
+    var add = function (g, name, list) { if (!list.length) return; var o = document.createElement('optgroup'); o.label = name; list.forEach(function (z) { o.appendChild(new Option(city(z) + offset(now, z), z)); }); g.appendChild(o); };
+    add(sel, 'Suggested', mine === ZONE ? [ZONE] : [mine, ZONE]);
+    zones = zones.filter(function (z) { return z.indexOf('/') > 0 && z.indexOf('Etc/') && z !== mine && z !== ZONE; });
+    ['Europe', 'America', 'Asia', 'Australia', 'Pacific', 'Africa', 'Atlantic', 'Indian', 'Antarctica', 'Arctic'].forEach(function (n) { add(sel, n, zones.filter(function (z) { return z.split('/')[0] === n; }).sort(function (a, b) { return city(a) < city(b) ? -1 : 1; })); });
+    sel.value = mine;
+    sel.onchange = function () {
+      mine = sel.value; listDays();
+      // the chosen moment stays the same, only its local day and hour change
+      if (st.slot && !slots.some(function (s) { return +s === +st.slot; })) st.slot = null;
+      st.day = st.slot ? dayOf(st.slot) : days.indexOf(st.day) > -1 ? st.day : '';
+      drawTime(); paint();
+    };
+  })();
   // the script knows which times are free in my calendar; without an answer the usual hours stay
   var refresh = function () {
     return fetch(BOOK).then(function (r) { return r.json(); }).then(function (r) {
       if (!r.ok) return;
-      slots = r.open.map(function (t) { return new Date(t); }).filter(function (s) { var l = +fmt(s, { hour: '2-digit', hourCycle: 'h23' }); return l > 6 && l < 22; }); listDays();
+      all = r.open.map(function (t) { return new Date(t); }); listDays();
       if (st.slot && !slots.some(function (s) { return +s === +st.slot; })) st.slot = null;
       if (days.indexOf(st.day) < 0) st.day = '';
       drawTime(); paint();
