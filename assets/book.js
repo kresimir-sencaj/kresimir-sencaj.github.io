@@ -26,11 +26,13 @@
   var days = slots.map(dayOf).filter(function (d, i, a) { return a.indexOf(d) === i; }).slice(0, 10);
   var chip = function (t, on, f) { var b = document.createElement('button'); b.type = 'button'; b.textContent = t; b.setAttribute('aria-pressed', !!on); b.onclick = f; return b; };
   var place = mine.split('/').pop().replace(/_/g, ' ');
-  $('#tz').textContent = mine === ZONE ? '30 minutes' : '30 minutes, in your time (' + place + ')';
+  // "Zagreb time (GMT+1)": the offset is the one on the chosen day, so summer time is right too
+  var zoneName = function (d) { var o = new Intl.DateTimeFormat('en-GB', { timeZone: mine, timeZoneName: 'shortOffset' }).formatToParts(d).filter(function (x) { return x.type === 'timeZoneName'; })[0]; return place + ' time' + (o ? ' (' + o.value + ')' : ''); };
   var drawTime = function () {
     var D = $('#days'), T = $('#times'); D.textContent = ''; T.textContent = '';
     days.forEach(function (d) { D.appendChild(chip(d, d === st.day, function () { st.day = d; st.slot = null; st.write = false; drawTime(); paint(); var x = $$('button', D)[days.indexOf(d)]; x.focus(); })); });
     $('#tf').hidden = !st.day;
+    var one = slots.filter(function (s) { return dayOf(s) === st.day; })[0]; if (one) $('#tz').textContent = zoneName(one) + ', 30 minutes';
     slots.filter(function (s) { return dayOf(s) === st.day; }).forEach(function (s, i) { T.appendChild(chip(timeOf(s), s === st.slot, function () { st.slot = s; drawTime(); paint(); $$('button', T)[i].focus(); })); });
   };
 
@@ -84,7 +86,7 @@
     if (at < 2) return go(at + 1);
     var bad = ['name', 'email'].filter(function (n) { return !check(n); }); if (bad[0]) return form.elements[bad[0]].focus();
     var first = val('name').split(' ')[0], btn = $('[type=submit]', form);
-    var data = { Project: names().join(', '), Today: st.have, Start: st.when, Budget: st.budget, Call: st.write ? 'Rather write' : call() + ' (' + place + ')' };
+    var data = { Project: names().join(', '), Today: st.have, Start: st.when, Budget: st.budget, Call: st.write ? 'Rather write' : call() + (st.slot ? ', ' + zoneName(st.slot) : '') };
     if (st.slot) data['Call in Zagreb time'] = fmt(st.slot, { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }, ZONE);
     data.Company = val('company'); data.Link = val('link'); data.Notes = val('notes');
     Object.keys(data).forEach(function (k) { if (!data[k]) delete data[k]; });
