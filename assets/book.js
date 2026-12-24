@@ -50,13 +50,11 @@
     var p = $('.bk__sum > p', bk), like = st.need.map(function (k) { return LIKE[k]; }).filter(Boolean)[0]; p.textContent = '';
     if (!st.need.length) p.textContent = 'This fills in as you choose.';
     else if (like) { var a = document.createElement('a'); a.className = 'bk__link'; a.target = '_blank'; a.href = B + 'project/' + like[0] + '/index.html'; a.textContent = like[1]; p.append('A project like this: ', a); }
-    else p.textContent = 'That’s fine. We can work it out on the call.';
     var dl = $('.bk__sum dl', bk); dl.textContent = '';
     rows().forEach(function (r, i) { if (i > 4 && !r[1]) return; var d = document.createElement('div'), t = document.createElement('dt'), v = document.createElement('dd'); t.textContent = r[0]; v.textContent = r[1] || '–'; d.append(t, v); dl.append(d); });
   };
   var say = function (n, m) { $('.bk__next em', steps[n]).textContent = m; };
   var ready = function (n) {
-    if (n === 0 && !st.need.length) { say(0, 'Pick what you need first.'); return false; }
     if (n === 1 && !st.slot && !st.write) { say(1, st.day ? 'Pick a time.' : 'Pick a day and a time.'); return false; }
     say(n, ''); return true;
   };
@@ -105,6 +103,6 @@
   });
   var want = new URLSearchParams(location.search).get('service'), w = want && /^[a-z-]+$/.test(want) && $('[data-need=' + want + ']', form);
   drawHave();
-  if (w) { w.click(); if (want !== 'unsure') $('h1', bk).textContent = 'Book a call about ' + ({ 'web-development': 'your website', 'native-mobile': 'your mobile app', 'hybrid-apps': 'your hybrid app', 'brand-identity': 'your brand', editorial: 'your documents' }[want] || w.dataset.n.toLowerCase()); }
+  if (w) { w.click(); $('h1', bk).textContent = 'Book a call about ' + ({ 'web-development': 'your website', 'native-mobile': 'your mobile app', 'hybrid-apps': 'your hybrid app', 'brand-identity': 'your brand', editorial: 'your documents' }[want] || w.dataset.n.toLowerCase()); }
   drawTime(); paint(); go(0, true);
 })();

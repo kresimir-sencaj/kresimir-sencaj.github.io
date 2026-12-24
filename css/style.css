@@ -165,6 +165,9 @@ html.focusing .project-slider, html.focusing .work-section .project-list { visib
 /* Book a call button on every service (user 2026-12-24) */
 .btn.cta { background: var(--color-primary); border-color: var(--color-primary); color: var(--color-white); padding: 16px 32px; font-size: 18px; text-align: center; }
 .btn.cta:hover { background: var(--color-black-100); border-color: var(--color-black-100); }
+/* outline on the services; the filled one stays for the main step in the booking form */
+.btn.cta--line { background: none; border-color: var(--color-black-200); color: var(--color-black); }
+.btn.cta--line:hover { background: var(--color-primary); border-color: var(--color-primary); color: var(--color-white); }
 .btn:focus-visible, .industries-section__link:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 4px; }
 .service-cta { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; margin-bottom: 28px; }
 @media (min-width: 992px) { .service-cta { gap: 24px; margin-bottom: 0; } .service-cta .btn { position: sticky; top: 110px; } }
