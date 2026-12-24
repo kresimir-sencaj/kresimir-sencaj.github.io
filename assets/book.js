@@ -116,6 +116,7 @@
     d.innerHTML = '<svg viewBox="0 0 108 108" aria-hidden="true">' + DRAW[kind] + '<g class="ok"><circle cx="78" cy="78" r="20"/><path class="tick" pathLength="1" d="m69 78.500 6.500 6.500L88 72"/></g></svg>';
     [['h2', title, ''], ['p', big, 'big'], ['p', small, 'small'], ['p', text, 'text']].forEach(function (x) { if (!x[1]) return; var e = document.createElement(x[0]); e.className = x[2]; e.textContent = x[1]; d.append(e); });
     form.replaceWith(d); $('.bk__steps', bk).hidden = true; $('h1', bk).textContent = 'Thank you, ' + val('name').split(' ')[0]; $('.bk__after', bk).hidden = true;
+    $$('.bk__sum dl div', bk).forEach(function (r) { r.hidden = r.lastChild.textContent === '–'; }); $('.bk__sum > p', bk).hidden = !st.need.length;
     d.focus({ preventScroll: true }); if (bk.getBoundingClientRect().top < -40) bk.scrollIntoView();
   };
   form.addEventListener('submit', function (e) {
