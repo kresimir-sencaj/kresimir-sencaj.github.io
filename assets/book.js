@@ -1,8 +1,8 @@
-/* Contact page: Book a call. Project, time, details; sent with Web3Forms */
+/* Contact page: Book a call. Project, time, details; booked by the Google script in booking/Code.gs */
 (function () {
   'use strict';
-  // Paste the Web3Forms access key here. While it is empty, the form opens the visitor's email app instead of sending.
-  var KEY = '';
+  // Paste the web address of the Google script here (ends in /exec). While it is empty, the form opens the visitor's email app instead.
+  var BOOK = '';
   var B = '../', $ = function (s, r) { return (r || document).querySelector(s); }, $$ = function (s, r) { return [].slice.call((r || document).querySelectorAll(s)); };
   var bk = $('#book'); if (!bk) return;
   var form = $('form', bk), steps = $$('[data-step]', form), nav = $$('.bk__steps button', bk), at = 0, most = 0;
@@ -23,7 +23,8 @@
     return out;
   })();
   var dayOf = function (s) { return fmt(s, { weekday: 'short', day: 'numeric', month: 'short' }); }, timeOf = function (s) { return fmt(s, { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }); };
-  var days = slots.map(dayOf).filter(function (d, i, a) { return a.indexOf(d) === i; }).slice(0, 10);
+  var days, listDays = function () { days = slots.map(dayOf).filter(function (d, i, a) { return a.indexOf(d) === i; }).slice(0, 10); };
+  listDays();
   var chip = function (t, on, f) { var b = document.createElement('button'); b.type = 'button'; b.textContent = t; b.setAttribute('aria-pressed', !!on); b.onclick = f; return b; };
   var place = mine.split('/').pop().replace(/_/g, ' ');
   // "Zagreb time (GMT+1)": the offset is the one on the chosen day, so summer time is right too
@@ -33,7 +34,7 @@
     days.forEach(function (d) { D.appendChild(chip(d, d === st.day, function () { st.day = d; st.slot = null; st.write = false; drawTime(); paint(); var x = $$('button', D)[days.indexOf(d)]; x.focus(); })); });
     $('#tf').hidden = !st.day;
     var one = slots.filter(function (s) { return dayOf(s) === st.day; })[0]; if (one) $('#tz').textContent = zoneName(one) + ', 30 minutes';
-    slots.filter(function (s) { return dayOf(s) === st.day; }).forEach(function (s, i) { T.appendChild(chip(timeOf(s), s === st.slot, function () { st.slot = s; drawTime(); paint(); $$('button', T)[i].focus(); })); });
+    slots.filter(function (s) { return dayOf(s) === st.day; }).forEach(function (s, i) { T.appendChild(chip(timeOf(s), +s === +st.slot, function () { st.slot = s; drawTime(); paint(); $$('button', T)[i].focus(); })); });
   };
 
   var LIKE = { 'product-design': ['eventwise', 'EventWise'], 'design-systems': ['threatnote', 'ThreatNote'], 'web-development': ['scaled-website', 'Scaled Cognition website'], 'native-mobile': ['motr', 'MOTR'], 'hybrid-apps': ['ambiente', 'Ambiente'], 'brand-identity': ['selfsia', 'SelfSia'], editorial: ['whitepaper', 'Scaled Cognition whitepaper'] };
@@ -62,10 +63,20 @@
   };
   var go = function (n, quiet) {
     for (var i = at; i < n; i++) if (!ready(i)) { n = i; break; }
-    at = n; most = Math.max(most, n);
+    at = n; most = Math.max(most, n); label();
     steps.forEach(function (s, i) { s.hidden = i !== n; });
     nav.forEach(function (b, i) { b.disabled = i > most; b.classList.toggle('dn', i < most && i !== n); if (i === n) b.setAttribute('aria-current', 'step'); else b.removeAttribute('aria-current'); });
     if (!quiet) { var f = $('button,input', steps[n]); if (f) f.focus({ preventScroll: true }); if (bk.getBoundingClientRect().top < -40) bk.scrollIntoView(); }
+  };
+  // the script knows which times are free in my calendar; without an answer the usual hours stay
+  var refresh = function () {
+    return fetch(BOOK).then(function (r) { return r.json(); }).then(function (r) {
+      if (!r.ok) return;
+      slots = r.open.map(function (t) { return new Date(t); }).filter(function (s) { var l = +fmt(s, { hour: '2-digit', hourCycle: 'h23' }); return l > 6 && l < 22; }); listDays();
+      if (st.slot && !slots.some(function (s) { return +s === +st.slot; })) st.slot = null;
+      if (days.indexOf(st.day) < 0) st.day = '';
+      drawTime(); paint();
+    }).catch(function () {});
   };
   nav.forEach(function (b, i) { b.onclick = function () { go(i); }; });
   $$('[data-go]', form).forEach(function (b) { b.onclick = function () { go(+b.dataset.go); }; });
@@ -90,21 +101,28 @@
     if (st.slot) data['Call in Zagreb time'] = fmt(st.slot, { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }, ZONE);
     data.Company = val('company'); data.Link = val('link'); data.Notes = val('notes');
     Object.keys(data).forEach(function (k) { if (!data[k]) delete data[k]; });
-    if (!KEY) {
+    if (!BOOK) {
       var text = Object.keys(data).map(function (k) { return k + ': ' + data[k]; }).join('\n');
       return window.emailGuard.compose({ name: val('name'), email: val('email'), message: text }).then(function () { say(2, 'Your email app should be open with the request. Send it from there.'); }, function () {});
     }
-    btn.disabled = true; btn.textContent = 'Sending…'; say(2, '');
-    var body = Object.assign({ access_key: KEY, subject: (st.write ? 'Project request from ' : 'Call request from ') + val('name'), from_name: 'Portfolio', name: val('name'), email: val('email'), botcheck: form.elements.botcheck.value }, data);
-    fetch('https://api.web3forms.com/submit', { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify(body) })
+    btn.disabled = true; btn.textContent = st.write ? 'Sending…' : 'Booking…'; say(2, '');
+    var again = function (m) { btn.disabled = false; label(); say(2, m); };
+    // sent as plain text on purpose: Google scripts do not answer the extra check browsers make for JSON
+    fetch(BOOK, { method: 'POST', body: JSON.stringify({ id: ID, slot: st.slot ? +st.slot : 0, theirs: st.slot ? call() + ', ' + zoneName(st.slot) : '', project: names().join(', '), today: st.have, start: st.when, budget: st.budget,
+      name: val('name'), email: val('email'), company: val('company'), link: val('link'), notes: val('notes'), botcheck: form.elements.botcheck.value }) })
       .then(function (r) { return r.json(); }).then(function (r) {
-        if (!r.success) throw 0;
+        if (r.why === 'taken') { btn.disabled = false; label(); st.slot = null; drawTime(); paint(); go(1); say(1, 'That time was just taken. Please pick another one.'); return refresh(); }
+        if (r.why === 'full') return again('Booking is closed for today. Please write to me by email instead.');
+        if (!r.ok) throw 0;
         if (window.gtag) gtag('event', 'generate_lead');
-        done('Thank you, ' + first, st.write ? 'I have your message and will reply by email.' : 'I have your request for ' + call() + '. I’ll confirm the time by email and send you a call link.');
-      }).catch(function () { btn.disabled = false; btn.textContent = 'Send request'; say(2, 'It did not send. Your answers are still here, so please try again.'); });
+        done('Thank you, ' + first, st.write ? 'I have your message and will reply by email.' : 'Your call is booked for ' + call() + ', ' + zoneName(st.slot) + '. Google is sending the invitation with the Meet link to ' + val('email') + '.');
+      }).catch(function () { again('It did not send. Your answers are still here, so please try again.'); });
   });
+  var ID = Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 12);
+  var label = function () { $('[type=submit]', form).textContent = BOOK && !st.write ? 'Book the call' : 'Send request'; };
   var want = new URLSearchParams(location.search).get('service'), w = want && /^[a-z-]+$/.test(want) && $('[data-need=' + want + ']', form);
   drawHave();
   if (w) { w.click(); $('h1', bk).textContent = 'Book a call about ' + ({ 'web-development': 'your website', 'native-mobile': 'your mobile app', 'hybrid-apps': 'your hybrid app', 'brand-identity': 'your brand', editorial: 'your documents' }[want] || w.dataset.n.toLowerCase()); }
+  if (BOOK) { $('.bk__after p', bk).textContent = 'You get a calendar invitation with a Google Meet link straight away.'; refresh(); }
   drawTime(); paint(); go(0, true);
 })();
