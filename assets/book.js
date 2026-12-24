@@ -39,19 +39,21 @@
   };
 
   var LIKE = { 'product-design': ['eventwise', 'EventWise'], 'design-systems': ['threatnote', 'ThreatNote'], 'web-development': ['scaled-website', 'Scaled Cognition website'], 'native-mobile': ['motr', 'MOTR'], 'hybrid-apps': ['ambiente', 'Ambiente'], 'brand-identity': ['selfsia', 'SelfSia'], editorial: ['whitepaper', 'Scaled Cognition whitepaper'] };
+  // design systems is a service without its own card: its link opens product design and keeps the detail
+  var ds = new URLSearchParams(location.search).get('service') === 'design-systems', key = function (k) { return ds && k === 'product-design' ? 'design-systems' : k; };
   // "What do you have today?" follows the first service picked
   var HAVE = { 'design-systems': ['No system yet', 'Some components', 'A system to improve'], 'web-development': ['No website yet', 'A design', 'A live website'], 'native-mobile': ['An idea', 'A design', 'A live app'], 'hybrid-apps': ['An idea', 'A design', 'A live app'],
     'brand-identity': ['No brand yet', 'A logo', 'A brand to refresh'], editorial: ['Raw content', 'Finished text', 'An old document'] };
   var drawHave = function () {
-    var g = $('[data-k=have]', form), L = HAVE[st.need[0]] || ['An idea', 'Sketches or a brief', 'A design', 'A live product'];
+    var g = $('[data-k=have]', form), L = HAVE[key(st.need[0])] || ['An idea', 'Sketches or a brief', 'A design', 'A live product'];
     if (L.indexOf(st.have) < 0) st.have = '';
     g.textContent = ''; L.forEach(function (t) { g.appendChild(chip(t, t === st.have, function () { st.have = st.have === t ? '' : t; $$('button', g).forEach(function (x) { x.setAttribute('aria-pressed', x.textContent === st.have); }); paint(); })); });
   };
-  var names = function () { return st.need.map(function (k) { return $('[data-need=' + k + ']', form).dataset.n; }); };
+  var names = function () { return st.need.map(function (k) { return $('[data-need=' + k + ']', form).dataset.n + (ds && k === 'product-design' ? ' (design systems)' : ''); }); };
   var call = function () { return st.write ? 'By email' : st.slot ? dayOf(st.slot) + ', ' + timeOf(st.slot) : st.day; };
   var rows = function () { return [['Project', names().join(', ')], ['Today', st.have], ['Start', st.when], ['Budget', st.budget], ['Call', call()], ['Name', val('name')], ['Email', val('email')]]; };
   var paint = function () {
-    var p = $('.bk__sum > p', bk), like = st.need.map(function (k) { return LIKE[k]; }).filter(Boolean)[0]; p.textContent = '';
+    var p = $('.bk__sum > p', bk), like = st.need.map(function (k) { return LIKE[key(k)]; }).filter(Boolean)[0]; p.textContent = '';
     if (!st.need.length) p.textContent = 'This fills in as you choose.';
     else if (like) { var a = document.createElement('a'); a.className = 'bk__link'; a.target = '_blank'; a.href = B + 'project/' + like[0] + '/index.html'; a.textContent = like[1]; p.append('A project like this: ', a); }
     var dl = $('.bk__sum dl', bk); dl.textContent = '';
@@ -137,9 +139,9 @@
   });
   var ID = Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 12);
   var label = function () { $('[type=submit]', form).textContent = BOOK && !st.write ? 'Book the call' : 'Send request'; };
-  var want = new URLSearchParams(location.search).get('service'), w = want && /^[a-z-]+$/.test(want) && $('[data-need=' + want + ']', form);
+  var want = new URLSearchParams(location.search).get('service'), w = want && /^[a-z-]+$/.test(want) && $('[data-need=' + (ds ? 'product-design' : want) + ']', form);
   drawHave();
-  if (w) { w.click(); $('h1', bk).textContent = 'Book a call about ' + ({ 'web-development': 'your website', 'native-mobile': 'your mobile app', 'hybrid-apps': 'your hybrid app', 'brand-identity': 'your brand', editorial: 'your documents' }[want] || w.dataset.n.toLowerCase()); }
+  if (w) { w.click(); $('h1', bk).textContent = 'Book a call about ' + ({ 'design-systems': 'design systems', 'web-development': 'your website', 'native-mobile': 'your mobile app', 'hybrid-apps': 'your hybrid app', 'brand-identity': 'your brand', editorial: 'your documents' }[want] || w.dataset.n.toLowerCase()); }
   if (BOOK) { $('.bk__after p', bk).textContent = 'You get a calendar invitation with a Google Meet link straight away.'; refresh(); }
   drawTime(); paint(); go(0, true);
 })();
