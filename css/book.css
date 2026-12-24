@@ -45,9 +45,6 @@
 .bk__sum dd { overflow-wrap: anywhere; }
 .bk__after { margin-top: 20px; }
 .bk__after p + p { margin-top: 12px; }
-.bk__done { padding: 40px 28px; background: #f3f3f3; }
-.bk__done h2 { font-size: 40px; line-height: 1.1; font-weight: 300; }
-.bk__done p { margin-top: 14px; max-width: 32em; }
 .bk [hidden] { display: none !important; }
 @media (min-width: 700px) { .bk__two { grid-template-columns: 1fr 1fr; } .bk__cards { grid-template-columns: repeat(3, 1fr); } }
 @media (min-width: 1100px) {
@@ -71,3 +68,28 @@
 .bk__cards button[aria-pressed=true] { --bg: var(--color-primary); color: #fff; }
 .bk__cards svg { width: 48px; height: 48px; margin-left: -4px; fill: none; stroke: currentColor; stroke-width: 1.3; stroke-linejoin: round; stroke-linecap: round; }
 .bk__cards i { position: absolute; top: 18px; right: 18px; }
+
+/* confirmation */
+.bk [hidden] { display: none; }
+.bk__done { padding: 48px 24px 56px; background: #f2f2f2; text-align: center; outline: 0; }
+.bk__done svg { display: block; width: 132px; height: 132px; margin: 0 auto 20px; fill: none; stroke: var(--color-black); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; overflow: visible; }
+.bk__done h2 { font-size: clamp(30px, 3.2vw, 44px); line-height: 1.15; letter-spacing: -.02em; }
+.bk__done .big { margin-top: 18px; font-size: clamp(20px, 1.8vw, 26px); line-height: 1.3; color: var(--color-primary); }
+.bk__done .small { margin-top: 4px; font-size: 16px; line-height: 1.4; color: #5c5c5c; }
+.bk__done .text { max-width: 440px; margin: 22px auto 0; font-size: 18px; line-height: 1.45; overflow-wrap: anywhere; }
+.bk__done .dots { stroke-width: 5; }
+.bk__done .ok circle { fill: var(--color-primary); stroke: #f2f2f2; stroke-width: 5; }
+.bk__done .tick { stroke: #fff; stroke-width: 3; }
+@media (prefers-reduced-motion: no-preference) {
+  .bk__done .ln, .bk__done .tick { stroke-dasharray: 1; stroke-dashoffset: 1; animation: bk-draw .7s ease-out forwards; }
+  .bk__done .l2 { animation-delay: .45s; animation-duration: .4s; }
+  .bk__done .dots { opacity: 0; animation: bk-in .3s .8s forwards; }
+  .bk__done .ok { transform: scale(0); transform-origin: 78px 78px; animation: bk-pop .45s 1s cubic-bezier(.3, 1.6, .5, 1) forwards; }
+  .bk__done .tick { animation-delay: 1.25s; animation-duration: .3s; }
+  .bk__done h2, .bk__done p { opacity: 0; animation: bk-up .5s 1.15s ease-out forwards; }
+  .bk__done .big { animation-delay: 1.25s; } .bk__done .small { animation-delay: 1.3s; } .bk__done .text { animation-delay: 1.4s; }
+}
+@keyframes bk-draw { to { stroke-dashoffset: 0; } }
+@keyframes bk-in { to { opacity: 1; } }
+@keyframes bk-pop { to { transform: scale(1); } }
+@keyframes bk-up { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }

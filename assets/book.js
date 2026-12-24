@@ -106,16 +106,23 @@
   var check = function (n) { var m = ERR[n](val(n)), f = form.elements[n]; if (m) f.setAttribute('aria-invalid', 'true'); else f.removeAttribute('aria-invalid'); $('#e-' + n).textContent = m; return !m; };
   form.addEventListener('input', function (e) { if (e.target.getAttribute('aria-invalid')) check(e.target.name); paint(); });
 
-  var done = function (title, text) {
+  // the end: a small drawing plays once, the facts stand under it
+  var DRAW = {
+    call: '<path class="ln" pathLength="1" d="M20 22h56a6 6 0 0 1 6 6v48a6 6 0 0 1-6 6H20a6 6 0 0 1-6-6V28a6 6 0 0 1 6-6z"/><path class="ln l2" pathLength="1" d="M14 40h68"/><path class="ln l2" pathLength="1" d="M32 14v14"/><path class="ln l2" pathLength="1" d="M64 14v14"/><g class="dots"><path d="M29 52h.01M42 52h.01M55 52h.01M29 66h.01M42 66h.01"/></g>',
+    mail: '<path class="ln" pathLength="1" d="M18 24h60a6 6 0 0 1 6 6v42a6 6 0 0 1-6 6H18a6 6 0 0 1-6-6V30a6 6 0 0 1 6-6z"/><path class="ln l2" pathLength="1" d="m14 28 34 27 34-27"/>'
+  };
+  var done = function (kind, title, big, small, text) {
     var d = document.createElement('div'); d.className = 'bk__done'; d.setAttribute('role', 'status'); d.tabIndex = -1;
-    var h = document.createElement('h2'), p = document.createElement('p'); h.textContent = title; p.textContent = text; d.append(h, p);
-    form.replaceWith(d); nav.forEach(function (b) { b.disabled = true; b.removeAttribute('aria-current'); b.classList.add('dn'); }); d.focus(); return d;
+    d.innerHTML = '<svg viewBox="0 0 108 108" aria-hidden="true">' + DRAW[kind] + '<g class="ok"><circle cx="78" cy="78" r="20"/><path class="tick" pathLength="1" d="m69 78.500 6.500 6.500L88 72"/></g></svg>';
+    [['h2', title, ''], ['p', big, 'big'], ['p', small, 'small'], ['p', text, 'text']].forEach(function (x) { if (!x[1]) return; var e = document.createElement(x[0]); e.className = x[2]; e.textContent = x[1]; d.append(e); });
+    form.replaceWith(d); $('.bk__steps', bk).hidden = true; $('h1', bk).textContent = 'Thank you, ' + val('name').split(' ')[0]; $('.bk__after', bk).hidden = true;
+    d.focus({ preventScroll: true }); if (bk.getBoundingClientRect().top < -40) bk.scrollIntoView();
   };
   form.addEventListener('submit', function (e) {
     e.preventDefault();
     if (at < 2) return go(at + 1);
     var bad = ['name', 'email'].filter(function (n) { return !check(n); }); if (bad[0]) return form.elements[bad[0]].focus();
-    var first = val('name').split(' ')[0], btn = $('[type=submit]', form);
+    var btn = $('[type=submit]', form);
     var data = { Project: names().join(', '), Today: st.have, Start: st.when, Budget: st.budget, Call: st.write ? 'Rather write' : call() + (st.slot ? ', ' + zoneName(st.slot) : '') };
     if (st.slot) data['Call in Zagreb time'] = fmt(st.slot, { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }, ZONE);
     data.Company = val('company'); data.Link = val('link'); data.Notes = val('notes');
@@ -134,19 +141,16 @@
         if (r.why === 'full') return again('Booking is closed for today. Please write to me by email instead.');
         if (!r.ok) throw 0;
         if (window.gtag) gtag('event', 'generate_lead');
-        done('Thank you, ' + first, st.write ? 'I have your message and will reply by email.' : 'Your call is booked for ' + call() + ', ' + zoneName(st.slot) + '. Google is sending the invitation with the Meet link to ' + val('email') + '.');
+        if (st.write) done('mail', 'Your message is sent', '', '', 'I will reply by email to ' + val('email') + '.');
+        else done('call', 'Your call is booked', fmt(st.slot, { weekday: 'long', day: 'numeric', month: 'long' }) + ' at ' + timeOf(st.slot), '30 minutes on Google Meet, ' + zoneName(st.slot),
+          'Google is sending the invitation with the Meet link to ' + val('email') + '. If you don’t see it, check your spam folder.');
       }).catch(function () { again('It did not send. Your answers are still here, so please try again.'); });
   });
   var ID = Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 12);
   var label = function () { $('[type=submit]', form).textContent = BOOK && !st.write ? 'Book the call' : 'Send request'; };
   var want = new URLSearchParams(location.search).get('service'), w = want && /^[a-z-]+$/.test(want) && $('[data-need=' + (ds ? 'product-design' : want) + ']', form);
   drawHave();
-  if (w) {
-    // the title names the linked service only while that service is still picked
-    var h1 = $('h1', bk), plain = h1.textContent, about = 'Book a call about ' + ({ 'design-systems': 'design systems', 'web-development': 'your website', 'native-mobile': 'your mobile app', 'hybrid-apps': 'your hybrid app', 'brand-identity': 'your brand', editorial: 'your documents' }[want] || w.dataset.n.toLowerCase());
-    form.addEventListener('click', function () { h1.textContent = w.getAttribute('aria-pressed') === 'true' ? about : plain; });
-    w.click();
-  }
+  if (w) w.click();
   if (BOOK) { $('.bk__after p', bk).textContent = 'You get a calendar invitation with a Google Meet link straight away.'; refresh(); }
   drawTime(); paint(); go(0, true);
 })();
