@@ -382,11 +382,11 @@
   }
 
   // ---- Services: galleries that cycle through their images (only while on screen; with reduced motion
-  // the first image stays). An image fades in on top of the current one, and only once it is loaded and
+  // the first image stays). The next image is shown only once it is loaded and
   // decoded, so there is never an empty moment. These images are loaded here, not by images() ---------
   function cycling() {
     if (still) return;
-    var HOLD = 2600, FADE = 500, VIS = 'file-gallery-animated__item--visible', IN = 'file-gallery-animated__item--in';
+    var HOLD = 2400, SWAP = 100, VIS = 'file-gallery-animated__item--visible', IN = 'file-gallery-animated__item--in';
     $$('.file-gallery-animated').forEach(function (g) {
       var items = $$('.file-gallery-animated__item', g), i = 0;
       if (items.length < 2) return;
@@ -423,7 +423,7 @@
             old.classList.remove(VIS); now.classList.remove(IN);
             ready(items[(i + 1) % items.length]);   // fetch the following one early
             wait();
-          }, FADE);
+          }, SWAP);   // the old image stays underneath until the new one is painted
         });
       };
       var first = $('img', items[0]);
