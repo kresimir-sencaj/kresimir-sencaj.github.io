@@ -35,7 +35,7 @@
       var done = function () { card.classList.add('project-card__preview--loaded'); };
       if (img.complete) done(); else { img.addEventListener('load', done); img.addEventListener('error', done); }
     });
-    var pending = $$('img[data-src], img[data-srcset]').filter(function (img) { return !img.closest('.slick-slide, .toggle-menu'); });
+    var pending = $$('img[data-src], img[data-srcset]').filter(function (img) { return !img.closest('.slick-slide, .toggle-menu, .file-gallery-animated__item:not(:first-child)'); });
     if (!pending.length) return;
     var conn = navigator.connection, frugal = conn && (conn.saveData || /2g/.test(conn.effectiveType || ''));
     var active = 0, started = false, loaded = document.readyState === 'complete';
@@ -381,21 +381,54 @@
     mode();
   }
 
-  // ---- Services: galleries that cycle through their images every 2s (only while on screen; with
-  // reduced motion the first image stays) ------------------------------------------------------------
+  // ---- Services: galleries that cycle through their images (only while on screen; with reduced motion
+  // the first image stays). An image fades in on top of the current one, and only once it is loaded and
+  // decoded, so there is never an empty moment. These images are loaded here, not by images() ---------
   function cycling() {
     if (still) return;
+    var HOLD = 2600, FADE = 500, VIS = 'file-gallery-animated__item--visible', IN = 'file-gallery-animated__item--in';
     $$('.file-gallery-animated').forEach(function (g) {
       var items = $$('.file-gallery-animated__item', g), i = 0;
       if (items.length < 2) return;
       var view = onScreen(g);
-      setInterval(function () {
-        if (!view.visible || document.hidden) return;
-        loadImages(items[(i + 2) % items.length]);   // the one after next, so it is ready when shown
-        items[i].classList.remove('file-gallery-animated__item--visible');
-        i = (i + 1) % items.length;
-        items[i].classList.add('file-gallery-animated__item--visible');
-      }, 2000);
+      // resolves true when the image can be painted right away, false when it is broken
+      var ready = function (item) {
+        var img = $('img', item);
+        if (!img) return Promise.resolve(true);
+        loadImages(item);
+        var loaded = img.complete && img.naturalWidth ? Promise.resolve() : new Promise(function (ok) {
+          img.addEventListener('load', ok, { once: true }); img.addEventListener('error', ok, { once: true });
+        });
+        return loaded.then(function () {
+          if (!img.naturalWidth) return false;
+          var decoded = img.decode ? img.decode().catch(function () {}) : null;
+          return Promise.race([decoded, new Promise(function (ok) { setTimeout(ok, 1000); })]).then(function () { return true; });
+        });
+      };
+      var wait = function () { setTimeout(next, HOLD); };
+      var next = function () {
+        if (!view.visible || document.hidden) return wait();
+        var k = (i + 1) % items.length;
+        ready(items[k]).then(function (ok) {
+          if (!ok) {   // broken image: leave it out
+            items.splice(k, 1);
+            if (k < i) i--;
+            if (items.length > 1) wait();
+            return;
+          }
+          var old = items[i], now = items[k];
+          now.classList.add(IN, VIS);
+          i = k;
+          setTimeout(function () {
+            old.classList.remove(VIS); now.classList.remove(IN);
+            ready(items[(i + 1) % items.length]);   // fetch the following one early
+            wait();
+          }, FADE);
+        });
+      };
+      var first = $('img', items[0]);
+      if (!first || (first.complete && first.naturalWidth)) wait();
+      else first.addEventListener('load', wait, { once: true });
     });
   }
 
