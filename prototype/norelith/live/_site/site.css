@@ -1,0 +1,208 @@
+/* Shared by every page: web fonts, the one-line header (option D, and the phone header), the services menu,
+   the phone menu and the review settings panel. Sizes are px at 1600 x --k. */
+@font-face{font-family:"Saans-TRIAL";font-weight:400;font-display:block;src:url(fonts/saans-regular.woff2) format("woff2")}
+@font-face{font-family:"Saans-TRIAL";font-weight:500;font-display:block;src:url(fonts/saans-medium.woff2) format("woff2")}
+@font-face{font-family:"Saans Mono-TRIAL";font-weight:400;font-display:block;src:url(fonts/saans-mono-regular.woff2) format("woff2")}
+@font-face{font-family:"Saans Mono-TRIAL";font-weight:500;font-display:block;src:url(fonts/saans-mono-medium.woff2) format("woff2")}
+/* Theme: the same variables as the Figma "Norelith Theme" collection. Blue is the only theme. */
+:root{--th-water:#1740d8;--th-figure:#5c74a6;--th-accent:#1740d8;--th-ink:#0a0f1c;--th-art:#0a0f1c;--th-ink2:#333;--th-mute:#6b6b6b;--th-tint:#e8e8e8;--th-inv:#0a0a0a;--th-on-inv:#6fa8ff;--th-danger:#e0301e}
+/* the one red left: danger in a heat map (Figma status/danger) */
+.keep:not(dl){--th-accent:var(--th-danger);--th-tint:#fbe1de}
+html{overflow-y:scroll!important}   /* the scrollbar's room is always kept, so no page or menu moves sideways when it appears */
+/* the navigation, once, for every page (case.html reads the same tokens): menu row, chapter row, the line between them, logo, text, gaps. px at 1600 */
+:root{--nav-row:60;--nav-tabs:48;--nav-line:1;--nav-logo:28;--nav-text:16;--nav-lh:24;--nav-gap:30;--nav-dash:10;--nav-dash-gap:8}
+:root{--k:1;--edge:48px;--hh:72px;--n-ink:var(--th-ink);--n-ink2:var(--th-ink2);--n-mute:#767676;--n-line:#e0e0e0;--n-red:var(--th-accent);
+ --n-sans:"Saans-TRIAL",system-ui,sans-serif;--n-mono:"Saans Mono-TRIAL",ui-monospace,monospace}
+/* Section drawings come from Figma with the Norelith colours written in. In another theme, each one is mapped to its variable;
+   the attributes stay as they are, so scripts that read them still work. */
+html[data-theme=star] :is([fill="#1740D8" i]){fill:var(--th-accent)}html[data-theme=star] :is([stroke="#1740D8" i]){stroke:var(--th-accent)}
+html[data-theme=star] :is([fill="#0A0A0A" i]){fill:var(--th-ink)}html[data-theme=star] rect[fill="#0A0A0A" i]{fill:var(--th-inv)}html[data-theme=star] :is([stroke="#0A0A0A" i]){stroke:var(--th-ink)}
+html[data-theme=star] :is([fill="#1A1A1A" i]){fill:var(--th-art)}html[data-theme=star] :is([stroke="#1A1A1A" i]){stroke:var(--th-art)}
+html[data-theme=star] :is([fill="#555555" i],[fill="#555"]){fill:var(--th-ink2)}html[data-theme=star] :is([stroke="#555555" i],[stroke="#555"]){stroke:var(--th-ink2)}
+html[data-theme=star] :is([fill="#9A9A9A" i]){fill:var(--th-mute)}html[data-theme=star] :is([stroke="#9A9A9A" i]){stroke:var(--th-mute)}
+html[data-theme=star] :is([fill="#E8E8E8" i]){fill:var(--th-tint)}
+html[data-theme=star] :is([stop-color="#1740D8" i]){stop-color:var(--th-accent)}
+
+.nh,.nh *,.nm,.nm *,.nset,.nset *{box-sizing:border-box;min-width:0}
+.nh{position:sticky;top:0;z-index:30;height:var(--hh);background:#fff;color:var(--n-ink);border-bottom:1px solid transparent;transition:border-color .2s}
+.nh.on,.nh.open{border-color:var(--n-line)}
+.nh .w{height:100%;padding:0 var(--edge);display:flex;align-items:center;justify-content:space-between;gap:24px}
+.nh a{color:inherit;text-decoration:none}
+.nh .lg{flex:none;display:block;height:calc(32px*var(--k))}.nh .lg img{display:block;height:100%;width:auto}
+.nh nav{display:flex;align-items:center;gap:calc(var(--nav-gap)*1px*var(--k));font:calc(var(--nav-text)*1px*var(--k))/calc(var(--nav-lh)*1px*var(--k)) var(--n-sans)}
+.nh nav a{position:relative;white-space:nowrap;padding:calc(10px*var(--k)) 0}
+/* the active page has the case pages' blue dash in front; it always takes its place, so nothing moves on hover */
+.nh nav a{display:flex;align-items:center;gap:calc(var(--nav-dash-gap)*1px*var(--k))}
+.nh nav a::before{content:"";flex:none;width:calc(var(--nav-dash)*1px*var(--k));height:2px;background:var(--n-red);opacity:0;transition:opacity .15s}
+.nh nav a:hover::before,.nh nav a.cur::before{opacity:1}
+.nh nav .call{color:var(--n-red)}
+.nh button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+/* chapter picker: where you are in the case, and the way to any other chapter */
+.nh .ch{position:relative;opacity:0;visibility:hidden;transition:opacity .2s,visibility .2s;margin-right:auto;margin-left:calc(40px*var(--k))}
+.nh.on.has .ch{opacity:1;visibility:visible}
+.nh .ch>button{display:flex;align-items:center;gap:8px;height:44px;font:calc(16px*var(--k))/1.5 var(--n-sans);white-space:nowrap}
+.nh .ch i{font:calc(12px*var(--k))/1 var(--n-mono);font-style:normal;color:var(--n-red)}
+.nh .ch svg{width:10px;height:6px;stroke:var(--n-ink);fill:none;stroke-width:1.5;transition:transform .2s}
+.nh .ch.open svg{transform:rotate(180deg)}
+.nh .list{position:absolute;left:-16px;top:calc(100% + 4px);min-width:240px;background:#fff;border:1px solid var(--n-line);padding:8px 0;display:none;box-shadow:0 12px 32px rgba(0,0,0,.08)}
+.nh .ch.open .list{display:block}
+.nh .list a{display:flex;gap:12px;align-items:baseline;padding:10px 16px;font:16px/24px var(--n-sans)}
+.nh .list a i{color:var(--n-mute);font-size:12px}.nh .list a:hover{background:#f2f2f2}.nh .list a.on i{color:var(--n-red)}
+.nh.pick .ch{display:none}
+.nh .pr{position:absolute;left:0;right:0;bottom:-1px;height:2px;transform:scaleX(var(--pr,0));transform-origin:left;background:var(--n-red);opacity:0;transition:opacity .2s}
+.nh.on.has .pr{opacity:1}
+.nh .bg{display:none;position:relative;width:44px;height:44px;margin-right:-12px}
+.nh .bg s{position:absolute;left:12px;width:20px;height:2px;background:var(--n-ink);transition:transform .2s,top .2s}
+.nh .bg s:nth-child(1){top:17px}.nh .bg s:nth-child(2){top:25px}
+.nh.open .bg s:nth-child(1){top:21px;transform:rotate(45deg)}.nh.open .bg s:nth-child(2){top:21px;transform:rotate(-45deg)}
+
+/* menu: services under the header on desktop, everything full screen on the phone */
+.nm{position:fixed;left:0;right:0;top:var(--hh);z-index:29;background:#fff;color:var(--n-ink);border-bottom:1px solid var(--n-line);opacity:0;visibility:hidden;transform:translateY(-8px);
+ transition:opacity .18s,transform .18s,visibility .18s;padding:calc(32px*var(--k)) var(--edge) calc(48px*var(--k));max-height:calc(100dvh - var(--hh));overflow-y:auto;overscroll-behavior:contain;box-shadow:0 24px 48px rgba(0,0,0,.06)}
+.nm.open{opacity:1;visibility:visible;transform:none}
+.nm a{color:inherit;text-decoration:none}
+.nm .sv picture{display:contents}
+.nm .sv{display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid var(--n-line);border-left:1px solid var(--n-line)}
+.nm .sv a{display:flex;gap:calc(24px*var(--k));align-items:center;padding:calc(20px*var(--k)) calc(24px*var(--k));border-right:1px solid var(--n-line);border-bottom:1px solid var(--n-line);transition:background .15s}
+.nm .sv a:hover{background:#f2f2f2}
+.nm .sv img{width:calc(132px*var(--k));height:auto;flex:none;mix-blend-mode:multiply}
+.nm .sv b{display:block;font:500 calc(20px*var(--k))/1.3 var(--n-sans);letter-spacing:-.01em;margin-bottom:6px}.nm .sv a:hover b{color:var(--n-red)}
+.nm .sv span{display:block;font:calc(15px*var(--k))/1.45 var(--n-sans);color:var(--n-ink2)}
+.nm .mb{display:none}
+
+/* B, the default: a 60 px menu row with the chapters in a 48 px row under it */
+.nh .cr{display:none}
+@media (min-width:1024px){
+ html[data-nav=B] .nh{transition:border-color .2s,transform .24s ease-out}
+ html[data-nav=B] .nh .lg{height:calc(var(--nav-logo)*1px*var(--k))}
+ html[data-nav=B] .nh .ch,html[data-nav=B] .nh .pr{display:none}
+ html[data-nav=B] .nh.has .w{justify-content:space-between}
+ html[data-nav=B] .nh .cr{position:absolute;left:0;right:0;top:100%;height:calc(var(--nav-tabs)*1px*var(--k) + 1px);margin-top:1px;padding:0 var(--edge);background:#fff;border-bottom:1px solid var(--n-line);opacity:0;visibility:hidden;transition:opacity .2s,visibility .2s}
+ html[data-nav=B] .nh.has .cr{display:flex}
+ html[data-nav=B] .nh.on.has:not(.open) .cr{opacity:1;visibility:visible}
+ html[data-nav=B] .nh.on.has.down:not(.open):not(:focus-within){transform:translateY(calc(-1px - 100%))}
+ html[data-nav=B] .nh .cr a{position:relative;flex:1;display:flex;align-items:center;gap:calc(8px*var(--k));padding:0 calc(12px*var(--k));color:var(--n-ink2);font:calc(16px*var(--k))/1.5 var(--n-sans);white-space:nowrap}
+ html[data-nav=B] .nh .cr i{font:calc(11px*var(--k))/1 var(--n-mono);font-style:normal;letter-spacing:.04em;color:var(--n-mute)}
+ html[data-nav=B] .nh .cr a:hover,html[data-nav=B] .nh .cr a.on{color:var(--n-ink)}html[data-nav=B] .nh .cr a.on i{color:var(--n-red)}
+ html[data-nav=B] .nh .cr a.on::after{content:"";position:absolute;left:0;bottom:-1px;height:2px;width:calc(var(--p,0)*(100% - 12px*var(--k)));background:var(--n-red)}
+ html[data-nav=B] body[data-nav=services] section[id]{scroll-margin-top:calc(48px*var(--k))}
+}
+@media (prefers-reduced-motion:reduce){.nh{transition:none!important}}
+
+/* A, B and C are the earlier headers drawn by the page itself (desktop only) */
+@media (min-width:1024px){html:not([data-nav=D]) body[data-case] .nh,html:not([data-nav=D]) body[data-case] .nm{display:none}}
+@media (max-width:1023px){
+ .nh nav{display:none}.nh .bg{display:block}.nh .lg{height:28px}.nh .w{gap:12px}
+ .nh .ch{margin:0 0 0 auto}.nh .ch>button{font-size:15px}.nh .ch i{font-size:12px}
+ /* Projects: the same picker holds the filter, and it is there from the top of the page */
+ .nh.pick .ch{display:block;opacity:1;visibility:visible}
+ .nh .list{position:fixed;left:0;right:0;top:var(--hh);border-width:0 0 1px;max-height:calc(100dvh - var(--hh));overflow:auto}
+ .nh .list a{padding:12px var(--edge);font-size:18px}
+ .nm{bottom:0;border:0;padding:0;max-height:none;overflow:hidden;transform:none;--x:0;--d:1}
+ .nh.open .ch,.nh.open .pr{display:none}.nh.open~.nset{display:none}
+ .nm .mb,.nm .sp{position:absolute;inset:0;overflow-y:auto;overscroll-behavior:contain;background:#fff;transition:transform .34s cubic-bezier(.2,.7,.2,1)}
+ .nm.drag .mb,.nm.drag .sp{transition:none}
+ /* --x is 0 on the list and 1 on the cards; --d is the side the cards leave to */
+ .nm .mb{display:flex;flex-direction:column;align-items:flex-end;gap:10px;padding:56px var(--edge) 24px;transform:translateX(calc(var(--x)*var(--d)*-30%))}
+ .nm .sp{z-index:1;touch-action:pan-y;user-select:none;-webkit-user-select:none;display:flex;flex-direction:column;padding:0 var(--edge) max(20px,env(safe-area-inset-bottom));transform:translateX(calc((1 - var(--x))*var(--d)*101%))}
+ .nm button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+ .nm .mb>a,.nm .mb>button{flex:none;position:relative;font:56px/60px var(--n-sans);letter-spacing:-.04em;text-align:right;-webkit-tap-highlight-color:transparent}
+ .nm .mb>.cur{color:var(--n-red)}.nm .mb>.cur::before{content:"";display:inline-block;vertical-align:middle;width:28px;height:4px;margin-right:14px;background:var(--n-red)}.nm .mb>a.call{color:var(--n-red)}.nm .mb>a:active,.nm .mb>button:active{opacity:.55}
+ .nm .soon i{position:absolute;right:0;top:100%;margin-top:-5px;font:12px/14px var(--n-mono);letter-spacing:.04em;text-transform:uppercase;white-space:nowrap;background:#fff;color:var(--n-ink2);opacity:0;transition:opacity .2s}.nm .soon.on i{opacity:1}
+ .nm .ft{margin-top:auto;padding-top:32px}.nm .ft a{display:flex;align-items:center;min-height:44px;font:12px/16px var(--n-mono);letter-spacing:.04em;text-transform:uppercase;color:var(--n-red)}
+ .nm .bk{display:flex;align-items:center;gap:12px;min-height:72px;width:100%;font:32px/40px var(--n-sans);letter-spacing:-.03em}
+ .nm .bk svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.75;flex:none}
+ /* the cards share whatever height the screen has left; on a very low screen they stop shrinking and scroll */
+ .nm .sv{flex:1 0 auto;grid-template-columns:1fr 1fr;grid-auto-rows:minmax(152px,1fr)}
+ .nm .sv a{flex-direction:column;align-items:flex-start;gap:12px;padding:16px;-webkit-user-drag:none;-webkit-tap-highlight-color:transparent}
+ .nm .sv a:active{background:#f2f2f2}
+ .nm .sv picture{display:contents}   /* the phone shows only the symbol of each drawing */
+ .nm .sv img{flex:1 1 0;min-height:0;width:100%;max-width:150px;align-self:center;object-fit:contain}.nm .sv span{display:none}.nm .sv b{font:500 17px/22px var(--n-sans);margin:0}
+}
+@media (min-width:600px) and (max-width:1023px){.nm .sv{grid-template-columns:1fr 1fr 1fr}.nm .sv img{max-width:240px}}
+@media (min-width:1024px){.nm .mb,.nm .bk{display:none}
+ /* desktop: the case pages' services menu, at --k of its 1600 design */
+ .nm{top:var(--mt,var(--hh));bottom:0;max-height:none;padding:0;overflow-y:auto;overscroll-behavior:contain;border:0;z-index:40;box-shadow:0 12px 40px rgba(0,0,0,.08);transform:none}
+ .nm .sp{display:none}
+ .nm .dk{display:flex;flex-direction:column;min-height:100%;padding:calc(24px*var(--k)) calc(48px*var(--k)) 0}
+ .nm .hd{flex:none;height:calc(32px*var(--k));display:flex;justify-content:space-between;font:500 calc(12px*var(--k))/calc(16px*var(--k)) var(--n-mono);letter-spacing:.06em;text-transform:uppercase}
+ .nm .hd .x{font:inherit;letter-spacing:inherit;text-transform:inherit;color:var(--n-red);background:none;border:0;padding:0;cursor:pointer;display:flex;align-items:center;gap:calc(12px*var(--k));align-self:flex-start}
+ .nm .hd .x svg{width:calc(10px*var(--k));height:calc(10px*var(--k));stroke:currentColor;stroke-width:1.5}.nm .hd .x:hover{color:var(--n-ink)}
+ .nm .gr{flex:1;display:grid;gap:0;align-items:stretch;grid-template-columns:repeat(3,1fr);grid-auto-rows:minmax(calc(264px*var(--k)),1fr)}
+ .nm .gr a{position:relative;display:flex;gap:calc(24px*var(--k));padding:calc(24px*var(--k));border:1px solid var(--n-line);margin:0 -1px -1px 0;background:#fff}
+ .nm .gr a:hover{background:#f2f2f2;border-color:var(--n-ink);z-index:1}
+ .nm .gr .cur{box-shadow:inset 0 calc(3px*var(--k)) var(--n-red)}.nm .gr .cur :is(b,.xp){color:var(--n-red)}
+ .nm .gr img{width:calc(189px*var(--k));height:calc(194px*var(--k));flex:none;display:block}
+ .nm .gr .t{display:flex;flex-direction:column;gap:calc(8px*var(--k));width:calc(250px*var(--k))}
+ .nm .gr .no{font:calc(11px*var(--k))/calc(14px*var(--k)) var(--n-mono);color:var(--n-ink2)}
+ .nm .gr b{font:500 calc(20px*var(--k))/calc(26px*var(--k)) var(--n-sans);letter-spacing:-.025em}
+ .nm .gr .t>span:not(.no):not(.xp){font:calc(14px*var(--k))/calc(20px*var(--k)) var(--n-sans);color:var(--n-ink2)}
+ .nm .gr .xp{font:500 calc(12px*var(--k))/calc(16px*var(--k)) var(--n-mono);letter-spacing:.06em;text-transform:uppercase;padding:calc(4px*var(--k)) 0 calc(8px*var(--k));display:flex;gap:calc(16px*var(--k))}
+ .nm .gr .xp i{font-style:normal}.nm .gr a:hover .xp,.nm .gr a:hover .no{color:var(--n-red)}
+ .nm .en{flex:none;padding:calc(40px*var(--k)) 0 calc(48px*var(--k));display:grid;grid-template-columns:calc(288px*var(--k)) repeat(4,1fr)}
+ .nm .en>span{font:500 calc(12px*var(--k))/calc(16px*var(--k)) var(--n-mono);letter-spacing:.06em;text-transform:uppercase}
+ .nm .en div{border-left:1px solid var(--n-line);padding:0 calc(16px*var(--k))}
+ .nm .en b{display:block;font:500 calc(16px*var(--k))/calc(24px*var(--k)) var(--n-sans)}.nm .en b i{font:calc(11px*var(--k))/calc(14px*var(--k)) var(--n-mono);font-style:normal;color:var(--n-red);margin-right:6px;vertical-align:top}
+ .nm .en div>span{font:calc(14px*var(--k))/calc(20px*var(--k)) var(--n-sans);color:var(--n-ink2)}
+}
+@media (max-width:1023px){.nm .dk{display:none}.nm .sv .cur{box-shadow:inset 0 3px var(--n-red)}.nm .sv .cur b{color:var(--n-red)}}
+.nh a:focus-visible,.nh button:focus-visible,.nm a:focus-visible,.nm button:focus-visible,.nset button:focus-visible,.nset input:focus-visible{outline:2px solid var(--n-red);outline-offset:3px}
+
+/* review settings: a floating button and its popup, not part of the site design */
+.nset{position:fixed;right:12px;bottom:12px;z-index:60;font:14px/1.4 var(--n-sans);color:#fff}
+.nset button{font:inherit;color:inherit;border:0;cursor:pointer}
+.nset .fab{display:grid;place-items:center;width:36px;height:36px;padding:0;border-radius:50%;opacity:.86;background:#0a0a0a;box-shadow:0 6px 24px rgba(0,0,0,.25),0 0 0 1px rgba(255,255,255,.12)}
+.nset .fab:hover{opacity:1}.nset .fab svg{width:16px;height:16px;stroke:#fff;fill:none;stroke-width:1.5}
+.nset .pop{position:absolute;right:0;bottom:48px;width:344px;max-width:calc(100vw - 32px);max-height:calc(100dvh - 100px);overflow:auto;background:#141414;border-radius:14px;padding:20px;box-shadow:0 16px 48px rgba(0,0,0,.35),0 0 0 1px rgba(255,255,255,.1);display:none}
+.nset.open .pop{display:block}
+.nset h3{margin:0 0 8px;font:500 14px/20px var(--n-sans)}.nset section+section{margin-top:20px;padding-top:20px;border-top:1px solid #2c2c2c}
+.nset .op{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.nset .op button{min-height:44px;padding:8px 12px;border-radius:8px;background:#262626;text-align:left;font-size:14px;line-height:18px}
+.nset .op button:hover{background:#333}.nset .op button[aria-pressed=true]{background:#fff;color:#0a0a0a}
+.nset p{margin:8px 0 0;color:#a8a8a8;font-size:13px;line-height:18px}
+.nset .rg{display:flex;align-items:center;gap:12px}.nset input[type=range]{flex:1;accent-color:var(--n-red);height:32px}.nset output{min-width:52px;text-align:right;font-variant-numeric:tabular-nums}
+.nset .th{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.nset .th button{display:flex;flex-direction:column;gap:10px;padding:10px 12px 12px;border-radius:8px;background:#262626;text-align:left;font-size:14px;line-height:18px}
+.nset .th button:hover{background:#333}.nset .th button[aria-pressed=true]{background:#fff;color:#0a0a0a}
+.nset .sw{display:flex;gap:3px}.nset .sw i{flex:1;height:20px;border-radius:3px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.18)}
+.nset .th button[aria-pressed=true] .sw i{box-shadow:inset 0 0 0 1px rgba(0,0,0,.14)}
+.nset .ft{display:flex;gap:8px;margin-top:20px}.nset .ft button{flex:1;height:40px;border-radius:8px;background:#262626}.nset .ft button:hover{background:#333}
+@media (prefers-reduced-motion:reduce){.nh,.nh *,.nm,.nm *,.nset *{transition:none!important}}
+@media print{.nset{display:none}}
+
+/* desktop pages that are not case studies: the case pages' top header (case.html #top), then the B bar slides in */
+.nt{display:none}
+html.tophead .nt{display:block;position:relative;height:calc(184px*var(--k));background:#fff;color:var(--n-ink)}
+.nt a{color:inherit;text-decoration:none}
+.nt .lg{position:absolute;left:var(--edge);top:calc(36px*var(--k));height:calc(34px*var(--k))}.nt .lg img{display:block;height:100%;width:auto}
+.nt nav{position:absolute;right:var(--edge);top:calc(36px*var(--k));display:flex;flex-direction:column;align-items:flex-end}
+.nt nav a{font:calc(var(--nav-text)*1px*var(--k))/calc(var(--nav-lh)*1px*var(--k)) var(--n-sans);height:calc(28px*var(--k));display:flex;align-items:center;gap:calc(var(--nav-dash-gap)*1px*var(--k));white-space:nowrap}
+.nt nav a::before{content:"";width:calc(var(--nav-dash)*1px*var(--k));height:2px;background:var(--n-red);transform:scaleX(0);transform-origin:right;transition:transform .2s}
+.nt nav a.cur::before,.nt nav a:hover::before,html.menu .nt [data-sv2]::before{transform:none}
+/* the page you are on: blue, in the real medium weight. Every word keeps room for that weight, so no other word moves */
+:is(.nt,.nh) nav a>span{display:inline-grid}.nt nav a>span{justify-items:end}:is(.nt,.nh) nav a>span::after{content:attr(data-t);height:0;overflow:hidden;visibility:hidden;font-weight:500}
+:is(.nt,.nh) nav a.cur{color:var(--n-red);font-weight:500}
+/* the services menu covers the page: the header above it turns solid and comes to the front */
+html.menu .nt{z-index:41}.nt nav .call{color:var(--n-red)}
+html.tophead .nh{position:fixed;left:0;right:0;top:0;transition:border-color .2s,transform .24s ease-out}
+html.tophead .nh:not(.on){transform:translateY(calc(-1px - 100%))}
+@media (prefers-reduced-motion:reduce){html.tophead .nh,.nt nav a::before{transition:none}}
+
+/* the smallest phones: the picker keeps clear of the menu button */
+@media (max-width:339px){.nh .ch>button{gap:4px}}
+/* a card's photo fills its frame, on every page */
+img.photo[data-card]{inset:0!important;width:100%!important;height:100%!important;object-fit:cover!important}
+/* films of the projects, for Realistic (film.js) */
+.fl{position:absolute;inset:0;z-index:5;visibility:hidden}.fl.on{visibility:visible}
+.fl .fmv{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;display:block}
+.film .fl.on .pl{position:absolute;left:24px;right:24px;bottom:16px;z-index:4;opacity:1;pointer-events:auto}.film{cursor:default}.m .film .fl.on .pl{left:0;right:0;bottom:0;gap:10px;font-size:14px}
+@media (max-width:1023px){.film .fl.on .pl{left:0;right:0;bottom:0;gap:10px;font-size:14px}}
+/* over a full scene (Case 10) the label and the dots stand on white, as they do in the zoomed model */
+@media (min-width:1024px){.fl.over .pl p{flex:0 1 auto}.fl.over .pl .ds{margin-left:auto}}
+.fl.over .pl :is(p,.ds){background:#fff;height:36px;display:flex;align-items:center;padding:0 12px;box-shadow:inset 0 0 0 1px #e0e0e0}.fl.over .pl{gap:0}.m .fl.over .pl :is(p,.ds){background:none;box-shadow:none;padding:0}.m .film .fl.over .pl{gap:10px}
+.film>:not(.fl){visibility:hidden!important}
+.art .fmv{position:absolute;inset:0;z-index:2;width:100%;height:100%;object-fit:cover;display:block;pointer-events:none}
+.art .fmv.all{object-fit:contain;background:#fff}
+
+/* Netlify's free badge sits in the bottom right corner (up to 56 px high): Settings goes above it */
+.nset{bottom:68px}.nset .pop{max-height:calc(100dvh - 156px)}.nset .ft button{padding:0 12px}

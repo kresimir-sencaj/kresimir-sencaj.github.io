@@ -1,0 +1,490 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel='stylesheet' href='../_site/anim.css'><title>A lawn cut without a wire in the ground - Norelith</title>
+<meta name="description" content="A garden tool maker wanted a mower that finds its own way. No wire to bury, no beacons to set up. We built the machine, the electronics and the software that knows where it is.">
+<link rel="preload" href="../_site/fonts/saans-regular.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../_site/fonts/saans-medium.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../_site/fonts/saans-mono-regular.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../_site/site.css">
+<style>
+/* Figma: Projects page, master 1600. Desktop sizes are the master value x --u, where --u = page width / 1600
+   (1440 -> 0.9, 2560 -> 1.6, 3840 -> 2.4: the Space-collection modes). Under 1024 px the Mobile 390 tokens apply. */
+:root{color-scheme:light;
+ --ink:var(--th-ink,#0a0a0a);--ink2:var(--th-ink2,#555);--mute:var(--th-mute,#9a9a9a);--line:#e0e0e0;--page:#f2f2f2;--subtle:#ebebeb;--red:var(--th-accent,#1740D8);--tint:var(--th-tint,#E8E8E8);
+ --sans:"Saans-TRIAL",system-ui,sans-serif;--mono:"Saans Mono-TRIAL",ui-monospace,monospace;
+ --u:1px;
+ /* tokens, 1600 master */
+ --m:48;--s4:4;--s8:8;--s12:12;--s16:16;--s24:24;--s32:32;--s48:48;--s64:64;--s96:96;--s128:128;
+ --dl:72;--dll:74;--h1:56;--h1l:60;--h3:28;--h3l:34;--h4:20;--h4l:26;--bl:18;--bll:28;--bm:16;--bml:24;
+ --st:64;--ml:12;--mll:16;--mc:11;--mcl:14;--btn:15;
+ --hdr:184;--bar:72;--intro-r:440}
+@media (max-width:1023px){:root{--u:1px!important;
+ --m:20;--s16:16;--s24:20;--s32:24;--s48:32;--s64:40;--s96:56;--s128:64;
+ --dl:40;--dll:42;--h1:36;--h1l:40;--h3:22;--h3l:28;--h4:18;--h4l:24;--bl:17;--bll:26;--bm:16;--bml:24;
+ --st:44;--ml:11;--mll:14;--mc:10;--mcl:13;--btn:15;--hdr:64;--bar:64}}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:#fff;color:var(--ink);overflow-x:clip}
+body{font:calc(var(--bm)*var(--u))/calc(var(--bml)*var(--u)) var(--sans);-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+.px{padding-left:var(--edge);padding-right:var(--edge)}
+.mono{font:400 calc(var(--mc)*var(--u))/calc(var(--mcl)*var(--u)) var(--mono);letter-spacing:.04em;text-transform:uppercase;color:var(--mute)}
+.label{font:400 calc(var(--ml)*var(--u))/calc(var(--mll)*var(--u)) var(--mono);letter-spacing:.06em;text-transform:uppercase}
+.u{width:calc(var(--n)*var(--u))}
+
+/* ---- 01 intro ----------------------------------------------------------------------------------- */
+#intro{padding-top:calc(var(--s48)*var(--u));padding-bottom:calc(var(--s64)*var(--u));display:flex;flex-direction:column;gap:calc(var(--s64)*var(--u))}
+#intro .top{display:flex;align-items:flex-end;gap:calc(var(--s96)*var(--u))}
+#intro .left{flex:1;display:flex;flex-direction:column;gap:calc(var(--s24)*var(--u))}
+h1{margin:0;font:400 calc(var(--dl)*var(--u))/calc(var(--dll)*var(--u)) var(--sans);letter-spacing:-.02em;max-width:calc(980*var(--u))}
+#intro .lead{width:calc(var(--intro-r)*var(--u));flex:none;margin:0;font-size:calc(var(--bl)*var(--u));line-height:calc(var(--bll)*var(--u));color:var(--ink2)}
+
+/* ---- filter bar: sticks under the header bar ---------------------------------------------------- */
+#filter{position:sticky;top:calc(var(--hh) - 1px);z-index:10;background:#fff;border-top:1px solid var(--line);border-bottom:1px solid var(--line);
+ padding-top:calc(var(--s16)*var(--u));padding-bottom:calc(var(--s16)*var(--u));display:flex;gap:calc(var(--s48)*var(--u));align-items:flex-start}
+.chips{flex:1;display:flex;flex-wrap:wrap;align-items:center;gap:calc(var(--s8)*var(--u))}
+.chips .mono{margin-right:calc(8*var(--u))}
+.chip{display:inline-flex;align-items:center;gap:calc(8*var(--u));height:calc(32*var(--u));padding:0 calc(12*var(--u));border:1px solid var(--line);white-space:nowrap;
+ font:400 calc(var(--mc)*var(--u))/1 var(--mono);letter-spacing:.04em;color:var(--ink);transition:border-color .15s,background .15s,color .15s}
+.chip i{font-style:normal;color:var(--mute)}
+.chip:hover{border-color:var(--ink)}
+.chip.on{background:var(--tint);border-color:var(--tint);color:var(--red)}
+.chip.on i{color:var(--red)}
+.link{display:inline-flex;align-items:center;gap:calc(8*var(--u));padding-bottom:calc(4*var(--u));border-bottom:1px solid transparent;color:var(--ink);transition:color .2s,border-color .2s}
+.link span{transition:transform .2s ease-out}
+.link:hover{color:var(--red);border-color:var(--red)}.link:hover span{transform:translateX(calc(4*var(--u)))}
+
+/* ---- 02 cases ----------------------------------------------------------------------------------- */
+#cases{padding-top:calc(var(--s48)*var(--u));padding-bottom:calc(var(--s96)*var(--u))}
+.grid{display:grid;grid-template-columns:repeat(12,1fr);column-gap:calc(var(--s24)*var(--u));row-gap:calc(var(--s96)*var(--u))}
+.card{grid-column:span 12}.card.w7{grid-column:span 7}.card.w5{grid-column:span 5}.card.w6{grid-column:span 6}
+/* editorial card: the picture, one line of index, the title. The numbers live in the table below. */
+.card{display:flex;flex-direction:column;gap:calc(var(--s24)*var(--u));color:inherit;will-change:transform,opacity}
+.card .pic{position:relative}.card .art{display:block;position:relative;height:calc(520*var(--u));background:var(--page);overflow:hidden;transition:background .4s ease-out}
+.card.w12 .art{height:calc(680*var(--u))}
+.card .art>img{position:absolute;inset:calc(24*var(--u));width:calc(100% - 48*var(--u));height:calc(100% - 48*var(--u));object-fit:contain;transform:scale(1);transition:transform .6s cubic-bezier(.2,.7,.2,1)}
+.card .cap{display:grid;grid-template-columns:1fr auto;column-gap:calc(var(--s32)*var(--u));row-gap:calc(var(--s12)*var(--u));align-items:end}
+.card .idx{grid-column:1/-1;display:flex;white-space:pre}
+.card .idx b{font-weight:400;color:var(--ink)}
+.card h2{margin:0;font:400 calc(var(--h3)*var(--u))/calc(var(--h3l)*var(--u)) var(--sans);letter-spacing:-.01em;max-width:calc(560*var(--u))}
+.card .go{font:400 calc(var(--h3)*var(--u))/calc(var(--h3l)*var(--u)) var(--sans);transition:transform .3s ease-out,color .3s}
+.card .soon{margin-left:auto;white-space:nowrap}
+.card:hover .art{background:var(--subtle)}
+.card:hover .art:not(.h3)>img{transform:scale(1.03)}
+.card .cap:focus-visible,a.tr:focus-visible,.chip:focus-visible,.btn:focus-visible{outline:2px solid var(--red);outline-offset:4px}
+.card:hover .go{color:var(--red);transform:translateX(calc(6*var(--u)))}
+.card.out{opacity:0;transform:translateY(calc(12*var(--u)));transition:opacity .2s ease-in,transform .2s ease-in}
+.card.gone{display:none}
+.empty{display:none;padding:calc(var(--s64)*var(--u)) 0;color:var(--ink2)}.empty.show{display:block}
+
+/* ---- 03 index ----------------------------------------------------------------------------------- */
+#index{background:var(--page);padding-top:calc(var(--s96)*var(--u));padding-bottom:calc(var(--s128)*var(--u));display:flex;flex-direction:column;gap:calc(var(--s48)*var(--u))}
+.head{display:flex;justify-content:space-between;align-items:flex-end;gap:calc(var(--s24)*var(--u))}
+.head .t{display:flex;gap:calc(var(--s24)*var(--u));align-items:flex-start}
+.head h2{margin:0;font:400 calc(var(--h1)*var(--u))/calc(var(--h1l)*var(--u)) var(--sans);letter-spacing:-.02em}
+.head p{margin:0;width:calc(520*var(--u));color:var(--ink2)}
+.tbl{display:flex;flex-direction:column}
+.tr{display:grid;grid-template-columns:calc(72*var(--u)) 1fr calc(260*var(--u)) calc(120*var(--u)) calc(140*var(--u)) calc(300*var(--u)) calc(48*var(--u));
+ gap:calc(var(--s24)*var(--u));align-items:center;padding:calc(var(--s24)*var(--u)) 0;border-bottom:1px solid var(--line);transition:background .2s,opacity .2s}
+.tr.th{padding:calc(var(--s12)*var(--u)) 0;border-top:1px solid var(--ink);border-bottom:1px solid var(--ink)}
+.tr .p{font:400 calc(var(--h4)*var(--u))/calc(var(--h4l)*var(--u)) var(--sans)}
+.tr .s{color:var(--ink2)}
+.tr .go{text-align:right}
+a.tr:hover{background:#fff}a.tr:hover .go{color:var(--red)}
+.tr.gone{display:none}
+
+/* ---- CTA and footer ----------------------------------------------------------------------------- */
+.dark{background:#0a0a0a;color:#fff}
+#cta{padding-top:calc(120*var(--u));padding-bottom:calc(var(--s48)*var(--u));display:flex;justify-content:space-between;align-items:flex-end;gap:calc(var(--s48)*var(--u))}
+#cta h2{margin:0 0 calc(var(--s24)*var(--u));font:400 calc(var(--h1)*var(--u))/calc(var(--h1l)*var(--u)) var(--sans);letter-spacing:-.02em;max-width:calc(760*var(--u))}
+#cta p{margin:0;max-width:calc(620*var(--u));color:#9a9a9a;font-size:calc(var(--bl)*var(--u));line-height:calc(var(--bll)*var(--u))}
+.btn{display:inline-flex;align-items:center;gap:calc(8*var(--u));height:calc(48*var(--u));padding:0 calc(20*var(--u));background:var(--red);color:#fff;
+ font:500 calc(var(--btn)*var(--u))/1 var(--sans);transition:background .2s}
+.btn:hover{background:#1236B4}.btn span{transition:transform .2s}.btn:hover span{transform:translateX(calc(4*var(--u)))}
+footer{padding-top:calc(80*var(--u));padding-bottom:calc(var(--s64)*var(--u))}
+footer .top{display:flex;justify-content:space-between;gap:calc(var(--s48)*var(--u));padding-bottom:calc(var(--s64)*var(--u))}
+footer .logo{display:block;height:calc(51*var(--u))}footer .logo img{display:block;height:100%}
+footer .cols{display:flex;gap:calc(var(--s64)*var(--u))}
+footer .col{display:flex;flex-direction:column;gap:calc(var(--s8)*var(--u))}
+footer .col a{font-size:calc(15*var(--u));line-height:calc(22*var(--u));color:#fff}footer .col a:hover{color:var(--red)}
+footer .bot{display:flex;justify-content:space-between;border-top:1px solid #2a2a2a;padding-top:calc(var(--s24)*var(--u))}
+
+/* ---- reveal ------------------------------------------------------------------------------ */
+.rv{opacity:0;transform:translateY(calc(16*var(--u)))}
+.rv.in{opacity:1;transform:none;transition:opacity .5s ease-out,transform .5s ease-out}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}.rv{opacity:1;transform:none}}
+
+/* ---- 1024 to 1439: type and spacing stay at the 1440 size, the layout gives way ------------------ */
+@media (min-width:1024px) and (max-width:1439px){
+ #intro .top{gap:calc(var(--s48)*var(--u))}
+ #intro .lead{width:calc(380*var(--u))}
+ .tr{grid-template-columns:calc(56*var(--u)) 1fr calc(200*var(--u)) calc(260*var(--u)) calc(32*var(--u))}
+ .tr .w,.tr .tm{display:none}
+ .head p{width:calc(400*var(--u))}
+ #cta h2{max-width:calc(620*var(--u))}
+ footer .cols{gap:calc(var(--s48)*var(--u))}
+}
+
+/* ---- phone and small tablet (Mobile 390 tokens) ------------------------------------------------- */
+@media (max-width:1023px){
+ #intro .top{flex-direction:column;align-items:stretch;gap:calc(var(--s24)*var(--u))}
+ #intro .lead{width:auto}
+ #filter{display:none}   /* the filter sits in the header, beside the menu button */
+ #cases{padding-top:0}
+ .head .t .mono{display:none}
+ .card,.card.w7,.card.w5,.card.w6{grid-column:span 12}
+ .card .art,.card.w12 .art{height:auto;aspect-ratio:350/240}
+ .card .art>img{inset:14px;width:calc(100% - 28px);height:calc(100% - 28px)}
+ .head{flex-direction:column;align-items:flex-start}.head .t{flex-direction:column;gap:8px}.head p{width:auto}
+ .tr{grid-template-columns:1fr;gap:4px}
+ .tr.th,.tr .w,.tr .tm,.tr .go{display:none}
+ .tr .n{order:0}.tr .s{order:1}.tr .p{order:2}.tr .r{order:3}
+ #cta{flex-direction:column;align-items:flex-start;padding-top:calc(var(--s64)*var(--u));padding-bottom:calc(var(--s64)*var(--u))}
+ footer{padding-top:calc(var(--s48)*var(--u))}
+ footer .top{flex-direction:column}footer .cols{flex-wrap:wrap;row-gap:calc(var(--s32)*var(--u))}
+ footer .bot{flex-direction:column;gap:8px}
+}
+@media (min-width:700px) and (max-width:1023px){.card.w7,.card.w5,.card.w6{grid-column:span 6}.card.w12 .art{aspect-ratio:16/9}}
+@media (max-width:1023px){.btn{width:100%;height:56px;justify-content:center}footer .col a{padding:8px 0}}
+
+/* ---- service page -------------------------------------------------------------------------------- */
+section[id]{scroll-margin-top:var(--hh)}
+/* Settings > Graphics: the CAD line drawing of the same view, in the same frame (cad/case_render.py + cases.py mech-*) */
+html:is([data-look=lines],[data-look=mix]) .look-full,html:is([data-look=full],[data-look=real]) .look-lines{display:none!important}
+#hero{padding-top:calc(var(--s48)*var(--u));padding-bottom:calc(var(--s64)*var(--u));display:grid;grid-template-columns:repeat(12,1fr);column-gap:calc(var(--s24)*var(--u))}
+#hero .copy{grid-column:span 5;display:flex;flex-direction:column;justify-content:space-between}
+#hero .copy>div{display:flex;flex-direction:column;align-items:flex-start;gap:calc(var(--s24)*var(--u))}
+#hero p{margin:0;font-size:calc(var(--bl)*var(--u));line-height:calc(var(--bll)*var(--u));color:var(--ink2)}
+#hero .art{grid-column:span 7;height:min(calc(760*var(--u)),calc(100svh - var(--hh) - 96*var(--u)));min-height:calc(520*var(--u));background:var(--page);padding:calc(40*var(--u))}
+#hero .art img{display:block;width:100%;height:100%;object-fit:contain}
+.sec{padding-top:calc(var(--s96)*var(--u));padding-bottom:calc(var(--s96)*var(--u));display:flex;flex-direction:column;gap:calc(var(--s64)*var(--u))}
+.grey{background:var(--page)}
+.card p{grid-column:1/-1;margin:0;color:var(--ink2);max-width:calc(620*var(--u))}
+.card .idx i{font-style:normal}
+.front{display:block;width:auto;height:calc(540*var(--u));max-width:100%;margin:0 auto;object-fit:contain}
+.keep{display:flex;flex-direction:column;margin:0}
+.keep div{display:grid;grid-template-columns:calc(72*var(--u)) calc(720*var(--u)) 1fr;column-gap:calc(var(--s24)*var(--u));align-items:baseline;padding:calc(var(--s24)*var(--u)) 0;border-bottom:1px solid var(--line)}
+.keep div:first-child{border-top:1px solid var(--line)}
+.keep dt,.lists h3,.stages h3{margin:0;font:400 calc(var(--h4)*var(--u))/calc(var(--h4l)*var(--u)) var(--sans)}
+.keep dd{margin:0;color:var(--ink2)}
+.stages{display:grid;grid-template-columns:repeat(4,1fr);gap:calc(var(--s24)*var(--u));margin:0;padding:0;list-style:none}
+.stages li{border-top:1px solid var(--ink);padding-top:calc(var(--s16)*var(--u));display:flex;flex-direction:column;gap:calc(var(--s12)*var(--u))}
+.stages p{margin:0;color:var(--ink2);max-width:calc(320*var(--u))}
+.lists{display:grid;grid-template-columns:1fr 1fr;gap:calc(var(--s24)*var(--u))}
+.lists ul{margin:calc(var(--s8)*var(--u)) 0 0;padding:0;list-style:none}
+.lists li{padding:calc(20*var(--u)) 0;border-bottom:1px solid #d8d8d8;color:var(--ink2)}
+.faq{display:grid;grid-template-columns:1fr 1fr;align-items:start;column-gap:calc(var(--s48)*var(--u))}
+.faq details{border-top:1px solid var(--line)}
+.faq summary{display:flex;justify-content:space-between;gap:16px;align-items:center;padding:calc(22*var(--u)) 0;cursor:pointer;list-style:none;font:400 calc(var(--h4)*var(--u))/calc(var(--h4l)*var(--u)) var(--sans)}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::after{content:"";flex:none;width:13px;height:13px;background:linear-gradient(var(--red),var(--red)) center/13px 1.5px no-repeat,linear-gradient(var(--red),var(--red)) center/1.5px 13px no-repeat}
+.faq details[open] summary::after{background:linear-gradient(var(--red),var(--red)) center/13px 1.5px no-repeat}
+.faq summary:hover{color:var(--red)}.faq summary:focus-visible{outline:2px solid var(--red);outline-offset:2px}
+.faq p{margin:0;padding:0 calc(var(--s48)*var(--u)) calc(24*var(--u)) 0;color:var(--ink2)}
+@media (max-width:1023px){
+ #hero{display:flex;flex-direction:column;gap:24px;padding-top:32px}
+ #hero .copy{gap:20px}#hero .copy>div{align-items:stretch;gap:20px}
+ #hero .art{height:auto;min-height:0;aspect-ratio:350/320;padding:16px}
+ .head .t .mono{display:none}
+ .sec{gap:40px;padding-top:64px;padding-bottom:64px}
+ .front{height:auto;width:100%}
+ .keep div{grid-template-columns:1fr;row-gap:6px;padding:20px 0}
+ .stages{grid-template-columns:1fr;gap:24px}.stages p{max-width:none}
+ .lists{grid-template-columns:1fr;gap:40px}.faq{grid-template-columns:1fr}.faq summary{min-height:64px;padding:12px 0}
+}
+@media (min-width:700px) and (max-width:1023px){.stages,.lists{grid-template-columns:1fr 1fr}}
+
+#hero.ph{padding-right:0;padding-top:0;padding-bottom:0;background:var(--page);column-gap:0;grid-template-columns:calc(600*var(--u)) 1fr;height:calc(660*var(--u))}
+#hero.ph .copy{grid-column:auto;padding:calc(40*var(--u)) calc(48*var(--u)) calc(48*var(--u)) 0}
+@media (min-width:1024px){#hero.ph h1{font-size:calc(var(--h1)*var(--u));line-height:calc(var(--h1l)*var(--u))}}
+#hero.ph .art{grid-column:auto;height:100%;min-height:0;padding:0;overflow:hidden}
+#hero.ph .art img{object-fit:cover;object-position:42% 50%}
+#hero .act{display:flex;flex-wrap:wrap;gap:calc(12*var(--u))}.btn.o{background:none;color:var(--ink);border:1px solid var(--ink)}.btn.o:hover{background:var(--ink);color:#fff}
+.six{display:grid;grid-template-columns:repeat(3,1fr);gap:calc(var(--s48)*var(--u)) calc(var(--s24)*var(--u))}
+.six div{display:flex;flex-direction:column;gap:calc(var(--s12)*var(--u))}
+.four div{border-top:1px solid var(--ink);padding-top:calc(var(--s16)*var(--u));display:flex;flex-direction:column;gap:calc(var(--s12)*var(--u))}
+.six svg{display:block;width:100%;height:auto}
+.six h3,.four h3{margin:0;font:400 calc(var(--h4)*var(--u))/calc(var(--h4l)*var(--u)) var(--sans)}.six h3{margin-top:calc(20*var(--u))}
+.six p,.four p{margin:0;color:var(--ink2);max-width:calc(440*var(--u))}.four .mono{color:var(--ink2)}
+.four{display:grid;grid-template-columns:repeat(4,1fr);gap:calc(var(--s24)*var(--u))}
+.keep.n div{grid-template-columns:calc(816*var(--u)) 1fr}
+.three{display:grid;grid-template-columns:repeat(3,1fr);gap:calc(var(--s24)*var(--u))}
+.three .card{grid-column:auto}.three .card .art{height:auto;aspect-ratio:740/462.5}
+@media (max-width:1023px){
+ #hero.ph{height:auto;padding:0;gap:0}#hero.ph .copy{padding:32px 20px 24px}#hero.ph h1{font-size:40px;line-height:42px}#hero .act{gap:12px}#hero .act .btn{width:100%}
+ #hero.ph .art{width:100%;height:auto;aspect-ratio:390/300;padding:0}
+ .six,.four,.three{grid-template-columns:1fr;gap:32px}.keep.n div{grid-template-columns:1fr}.three .card .art{aspect-ratio:350/219}
+}
+@media (min-width:700px) and (max-width:1023px){.six,.four{grid-template-columns:1fr 1fr}#hero.ph .art{aspect-ratio:16/9}}
+/* Consumer case pages, on top of the service pages' tokens. The top matches Case 10: picture 1048 x 672, grey card 440, 16 between. */
+.lf,.ll{display:none!important}html[data-look=full] .lf,html[data-look=lines] .ll{display:block!important}html:is([data-look=full],[data-look=lines]) .lr{display:none!important}
+html[data-look=mix] section:not(#hero) .ll,html[data-look=mix] #hero .lf{display:block!important}html[data-look=mix] .lr{display:none!important}
+:root{--gut:calc(var(--s24)*var(--u));--wash:color-mix(in srgb,var(--red) 14%,transparent);--ease:cubic-bezier(.2,.7,.2,1)}button{text-align:left}
+main :is(button,input,a,[tabindex]):focus-visible{outline:2px solid var(--red);outline-offset:3px}
+.g12{display:grid;grid-template-columns:repeat(12,1fr);column-gap:var(--gut);align-items:start}
+.stk{display:flex;flex-direction:column;gap:calc(var(--s32)*var(--u))}.t-h3{font:400 calc(var(--h3)*var(--u))/calc(var(--h3l)*var(--u)) var(--sans);letter-spacing:-.01em;margin:0}.t-h4{font:400 calc(var(--h4)*var(--u))/calc(var(--h4l)*var(--u)) var(--sans);margin:0}
+main section h2{font:400 calc(var(--h1)*var(--u))/calc(var(--h1l)*var(--u)) var(--sans);letter-spacing:-.02em;margin:0}main p{margin:0;color:var(--ink2)}
+.hd12{display:grid;grid-template-columns:repeat(12,1fr);column-gap:var(--gut);align-items:end;margin-bottom:calc(var(--s64)*var(--u))}.hd12 h2{grid-column:span 7}.hd12 p{grid-column:9/-1}
+.big{display:block;font:400 calc((var(--s64) + var(--s8))*var(--u))/1.03 var(--sans);letter-spacing:-.03em;white-space:nowrap;font-variant-numeric:tabular-nums}.big small{font-size:calc(var(--h4)*var(--u));letter-spacing:0;margin-left:calc(var(--s8)*var(--u))}.bg_ .mono{display:block;color:var(--ink2);margin-bottom:calc(var(--s8)*var(--u))}output{font-variant-numeric:tabular-nums}
+/* top */
+#hero.kh{display:grid;grid-template-columns:minmax(0,1048fr) minmax(0,440fr);column-gap:calc(var(--s16)*var(--u));padding-top:0;padding-bottom:calc(var(--s48)*var(--u));height:auto;min-height:0;background:none}
+.kv{position:relative;background:#fff;border:1px solid var(--line);aspect-ratio:1048/672;overflow:hidden}.kv .ser{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}html[data-look=real] .kv,html[data-look=full] .kv,html[data-look=mix] .kv{background:var(--page)}
+.kv .pl{position:absolute;left:24px;right:24px;bottom:16px;z-index:4}#hero .kv .pl p{font:inherit;letter-spacing:inherit;color:inherit;margin:0;max-width:none}   /* the player is the shared one (anim.css): page text styles stay out of it */
+/* the film of the Realistic setting, over the picture series */
+
+/* the turnable model of the line drawings, over the picture series */
+.kv .l3{position:absolute;inset:0;z-index:5}.kv .l3:not(.live){pointer-events:none}.kv:has(.l3.live)>.ser,.kv:not(.alone)>.pl{visibility:hidden}.kv .l3 .gl{transition:none}   /* the first picture is the model's own first frame: a straight change, no fade through white */
+.ki{background:var(--page);padding:calc(var(--s32)*var(--u));display:flex;flex-direction:column}.ki>.mono{font:500 calc(12*var(--u))/calc(16*var(--u)) var(--mono);letter-spacing:.06em;color:var(--ink)}.ki h1{margin:auto 0 0;font:400 calc(40*var(--u))/calc(44*var(--u)) var(--sans);letter-spacing:-.015em}#hero .ki p{margin:calc(var(--s24)*var(--u)) 0;max-width:none;font:400 calc(16*var(--u))/calc(24*var(--u)) var(--sans)}.ki dl{margin:0}.ki dl div{display:flex;justify-content:space-between;align-items:flex-start;gap:calc(var(--s16)*var(--u));padding:calc(var(--s8)*1.25*var(--u)) 0;border-top:1px solid var(--line)}.ki dt{font:calc(var(--mc)*var(--u))/calc(var(--mcl)*var(--u)) var(--mono);letter-spacing:.04em;text-transform:uppercase;color:var(--mute);flex:none}.ki dd{margin:0;text-align:right;font-size:calc(14*var(--u));line-height:calc(20*var(--u))}
+@media (min-width:1024px){#hero.kh>*{--u:min(calc(100vw/1600),calc((100svh - var(--hdr)*1px - var(--s24)*1px)/672))}}
+/* pictures and callouts */
+main img{user-select:none;-webkit-user-drag:none}.fr_{position:relative}.fr_ img{width:100%;height:auto;display:block}.fr_ .ov{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
+.ov .l{fill:none;stroke:var(--ink);stroke-width:1.1;opacity:.55}.ov .h{fill:none;stroke:#fff;stroke-width:3.5;opacity:.75}.ov .d{fill:var(--ink)}.ov .on .l{stroke:var(--red);stroke-width:1.8;opacity:1}.ov .on .d{fill:var(--red)}
+.lb{position:absolute;z-index:3;white-space:nowrap;padding:calc(var(--s4)*1.25*var(--u)) calc(var(--s8)*var(--u));background:#fff;border:1px solid var(--line);color:var(--ink);transition:background .2s,color .2s,border-color .2s;transform:translateY(-50%)}.lb.l{transform:translate(-100%,-50%)}.lb:hover{border-color:var(--red);color:var(--red)}.lb.on{background:var(--red);border-color:var(--red);color:#fff}
+.ct{display:grid}.ct>div{grid-area:1/1}.ct>[hidden]{display:block;visibility:hidden}.ct p{margin-top:calc(var(--s12)*var(--u))}
+/* controls: the same everywhere */
+.sl{display:block}.r_{display:flex;justify-content:space-between;gap:calc(var(--s16)*var(--u));align-items:baseline}.sl .r_{color:var(--ink2)}.sl output{color:var(--ink)}.sl input,main input[type=range]{width:100%;margin:calc(var(--s8)*var(--u)) 0;accent-color:var(--red)}
+.tb{display:flex;flex-wrap:wrap;gap:calc(var(--s8)*var(--u))}.tb button{min-height:calc(var(--s48)*var(--u));padding:0 calc(var(--s16)*var(--u));border:1px solid var(--mute);transition:background .15s,color .15s,border-color .15s}.tb button:hover{border-color:var(--ink)}.tb .on{background:var(--red);border-color:var(--red)!important;color:#fff}
+.tgl{display:flex;gap:calc(var(--s16)*var(--u));padding:calc(var(--s8)*var(--u)) 0}.tgl i{flex:none;width:calc(var(--s16)*2.5*var(--u));height:calc(var(--s24)*var(--u));border-radius:calc(var(--s12)*var(--u));background:var(--mute);position:relative;transition:background .2s}.tgl i::after{content:"";position:absolute;left:calc(var(--s4)*var(--u));top:calc(var(--s4)*var(--u));bottom:calc(var(--s4)*var(--u));aspect-ratio:1;border-radius:50%;background:#fff;transition:transform .2s}.tgl[aria-pressed=true] i{background:var(--red)}.tgl[aria-pressed=true] i::after{transform:translateX(100%)}.tgl b{display:block;font-weight:500}.tgl span span{display:block;color:var(--ink2)}
+/* charts: svg with class "cv"; axes .ax_, grid .gl, data .ln_ (accent) and .lk (ink), limit .lm, area .ar_ */
+.cv{display:block;width:100%;overflow:visible}.cv text{font-family:var(--mono);font-size:calc(var(--ml)*1px);fill:var(--ink2);letter-spacing:.02em}.cv .gl{stroke:var(--line);fill:none}.cv .ax_{stroke:var(--ink);fill:none}.cv .ln_{fill:none;stroke:var(--red);stroke-width:2.6;stroke-linejoin:round}.cv .lk{fill:none;stroke:var(--ink);stroke-width:1.6;stroke-linejoin:round}.cv .lm{fill:none;stroke:var(--mute);stroke-width:1.4;stroke-dasharray:7 5}.cv .ar_{fill:var(--wash)}.cv .pt{fill:#fff;stroke:var(--red);stroke-width:2.4}.cv text.on{fill:var(--red)}
+/* the brief opens as on Case 10: label, then the large line */
+#handover .hd12{margin-bottom:0}.lab_{display:block;font:500 calc(12*var(--u))/calc(16*var(--u)) var(--mono);letter-spacing:.06em;color:var(--ink);margin-bottom:calc(var(--s24)*var(--u))}.sec>.lab_{margin-bottom:calc(var(--s24)*var(--u) - var(--s64)*var(--u))}#brief :is(.stk,.b1)>.lab_{margin-bottom:calc(var(--s8)*var(--u)*-1)}#brief .br_ .b1.b1{align-self:start}#brief h2{font-size:calc((var(--s64) + var(--s8))*var(--u));line-height:1.03;letter-spacing:-.025em}
+/* dark section */
+section.dk{background:var(--th-inv,#0a0a0a);color:#fff}section.dk :is(h2,h3){color:#fff}section.dk p{color:#b4b8c0}section.dk .mono{color:var(--th-on-inv,#6fa8ff)}section.dk .wk .mono{color:var(--red)}
+.wk{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(5,1fr);gap:calc(var(--s32)*var(--u)) var(--gut)}.wk li{border-top:1px solid #3a3d44;padding-top:calc(var(--s16)*var(--u))}.wk h3{margin:calc(var(--s24)*var(--u)) 0 calc(var(--s12)*var(--u))}
+.wk li:last-child{background:var(--red);border-color:var(--red);padding:calc(var(--s16)*var(--u))}section.dk .wk li:last-child :is(p,.mono){color:#fff}   /* the day it came right, as on Case 10 */
+.pk_{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--line);border:1px solid var(--line)}.pk_ li{background:#fff;padding:calc(var(--s24)*var(--u));display:flex;gap:calc(var(--s24)*var(--u));align-items:flex-start;min-height:calc(264*var(--u))}.pk_ img{flex:none;width:calc(190*var(--u));height:auto}.pk_ b{font-weight:500}.pk_ p{margin-top:calc(var(--s8)*var(--u))}
+.sw_{overflow-x:auto;scrollbar-width:thin;overscroll-behavior-x:contain}
+@media (max-width:1023px){.g12{display:flex;flex-direction:column;align-items:stretch;gap:calc(var(--s32)*var(--u))}.g12>*{width:100%}.hd12{display:block;margin-bottom:calc(var(--s32)*var(--u))}.hd12 p{margin-top:calc(var(--s16)*var(--u))}
+#hero.kh{display:flex;flex-direction:column;padding:calc(var(--s24)*var(--u)) var(--edge) calc(var(--s32)*var(--u))}.ki{display:contents}.ki>.mono{order:0}.ki h1{order:1;margin:calc(var(--s16)*var(--u)) 0 0;font-size:30px;line-height:34px}#hero .ki p{order:2;margin:calc(var(--s16)*var(--u)) 0 0;font-size:16px;line-height:24px}.kv{order:3;aspect-ratio:auto;padding-bottom:44px}.kv .ser{position:static;height:auto;aspect-ratio:1048/672}.kv .fl .fmv{inset:0 0 auto;height:auto;aspect-ratio:1048/672}.ki dl{order:4;margin-top:calc(var(--s16)*var(--u))}
+.kv .pl{left:0;right:0;bottom:0;gap:10px;font-size:14px}.kv .pl .pp{width:44px;height:44px}.kv .pl .ds button{width:13px}.kv .pl .zm{display:none}
+.big{font-size:calc(var(--s48)*var(--u))}.cv text{font-size:calc(var(--ml)*1px)}main input[type=range]{min-height:calc(var(--s32)*var(--u))}.tb button,.tgl{min-height:calc(var(--s8)*5.5*var(--u))}
+.wk,.pk_{grid-template-columns:1fr}.pk_ li{min-height:0}.pk_ img{width:96px}#brief h2{font-size:calc(var(--s48)*var(--u))}.wk h3{margin:calc(var(--s8)*var(--u)) 0}
+/* callouts on a phone: the lines stay, the labels become a row you can swipe */
+.fr_ .lb{display:none}.fr_ .ov g:not(.on) :is(.l,.h){display:none}.ov .d{r:10}.ov .on .l{display:none}.ov .on .h{display:none}.ov .on .d{r:14}.lr_{display:flex;gap:calc(var(--s8)*var(--u));overflow-x:auto;margin:calc(var(--s16)*var(--u)) calc(var(--edge)*-1) 0;padding:0 var(--edge);scrollbar-width:none}.lr_ .lb{position:static;transform:none;flex:none;min-height:44px;padding:0 calc(var(--s12)*var(--u))}}
+@media (min-width:1024px){.lr_{display:none}}
+@media (prefers-reduced-motion:reduce){main *{transition:none!important}}
+#brief .b1{grid-column:1/8;display:flex;flex-direction:column;gap:calc(var(--s32)*var(--u))}#brief .b1 p{max-width:36em}#brief .b3{grid-column:8/-1;grid-row:1/3;margin:0;display:grid;grid-template-columns:1fr 1fr;gap:calc(var(--s48)*var(--u)) var(--gut);align-content:space-between;height:100%}#brief .b3 div{border-top:1px solid var(--ink);padding-top:calc(var(--s16)*var(--u))}#brief .b3 dt{color:var(--ink2);margin-bottom:calc(var(--s24)*var(--u))}#brief .b3 dd{margin:0}#brief .b3 small{display:block;margin:calc(var(--s8)*var(--u)) 0 0;font-size:calc(var(--h4)*var(--u));line-height:1.3}
+#brief .b2{grid-column:1/7;margin-top:calc(var(--s48)*var(--u))}#brief .b2 img{width:100%;height:auto}
+.tw{display:grid;grid-template-columns:1fr 1fr;gap:calc(var(--s24)*var(--u)) var(--gut)}.tw .mono{display:block;color:var(--ink2);margin-bottom:calc(var(--s4)*var(--u))}
+main svg text{font-family:var(--mono);font-size:12px;fill:var(--ink2)}main svg text.on{fill:var(--red)}main svg text.k{fill:var(--ink)}.gl{stroke:var(--line);fill:none}.ax_{stroke:var(--ink);fill:none}.ln_{fill:none;stroke:var(--red);stroke-width:2.6;stroke-linejoin:round}.lk{fill:none;stroke:var(--ink);stroke-width:1.6;stroke-linejoin:round}.lm{fill:none;stroke:var(--mute);stroke-width:1.4;stroke-dasharray:7 5}.ar_{fill:var(--wash)}.pt{fill:#fff;stroke:var(--red);stroke-width:2.4}
+main svg{display:block;width:100%;overflow:visible}
+/* lawn */
+#lawn .cn{grid-column:1/9;background:#fff;border:1px solid var(--line)}#lw{touch-action:pan-y}#lw-s{padding:calc(var(--s12)*var(--u)) calc(var(--s16)*var(--u));border-top:1px solid var(--line);color:var(--ink2)}#lawn .lp{grid-column:9/-1;display:flex;flex-direction:column;gap:calc(var(--s32)*var(--u))}
+#lw .edge{fill:none;stroke:var(--ink);stroke-width:1.6}#lw .lane{fill:none;stroke:var(--mute);stroke-width:1}#lw .done{fill:none;stroke:var(--red);opacity:.34}#lw .bed{fill:var(--page);stroke:var(--ink);stroke-width:1.4;cursor:grab}#lw .hd{fill:#fff;stroke:var(--red);stroke-width:2.4;cursor:grab}#lw .hit{fill:transparent;cursor:grab;touch-action:none}#lw .bed,#lw .hd{pointer-events:none}#lw .bot{fill:var(--ink)}
+#inside .inb{margin-top:calc(var(--s48)*var(--u))}#inside .c1{grid-column:1/7}#inside .c2{grid-column:9/-1}
+/* trees */
+#tr{background:#fff;border:1px solid var(--line);touch-action:pan-y}#tr .crown{fill:var(--page);stroke:var(--ink);stroke-width:1.3}#tr .shade{fill:var(--page)}#tr .hit,#ng .hit{fill:transparent;cursor:ew-resize;touch-action:none}#tr .no{fill:var(--wash)}
+.trc,.slc,.ngc{margin-top:calc(var(--s48)*var(--u))}.trc .a,.ngc .a{grid-column:1/5;display:flex;flex-direction:column;gap:calc(var(--s24)*var(--u))}.trc .b{grid-column:5/9;display:flex;flex-direction:column;gap:calc(var(--s24)*var(--u))}.trc .c,.ngc .c{grid-column:9/-1}.trc .c p,.ngc .c p{margin-top:calc(var(--s12)*var(--u))}#tr-f{color:var(--red)}
+/* lift */
+#lift .lv{grid-column:1/8;position:relative}#lift .lv .ser{width:100%;height:auto;display:block}#lf-r{position:absolute;left:0;bottom:0;color:var(--ink2)}#lift .lc{grid-column:8/-1;display:flex;flex-direction:column;gap:calc(var(--s24)*var(--u))}#lf-p{min-height:3em}
+.bld,.whl{margin-top:calc(var(--s64)*var(--u));align-items:center}.bld .p{grid-column:1/6}.bld .q{grid-column:7/12}.bld img,.whl img{width:100%;height:auto}.bld .q p,.whl .q p{margin-top:calc(var(--s12)*var(--u))}
+/* slope */
+#slope .sv{grid-column:1/8}#slope .sp{grid-column:8/-1;background:#fff}#slope .sc_{background:#fff;position:relative;overflow:hidden;aspect-ratio:16/9}#slope .hl{position:absolute;left:14%;width:72%;top:18%;transform-origin:50% 100%}#slope .hl img{width:100%;height:auto;position:relative;z-index:1}#sl-a{position:absolute;left:0;top:0;width:100%;height:100%;z-index:2}#sl-a .gd{stroke:var(--ink);stroke-width:1.6}#sl-w{position:absolute;left:calc(var(--s24)*var(--u));top:calc(var(--s24)*var(--u));color:var(--ink)!important}#sl-w.no{color:var(--red)!important}
+.slc{align-items:start}.slc .a{grid-column:1/6;display:flex;flex-direction:column;gap:calc(var(--s24)*var(--u))}.slc .b{grid-column:span 2}.slc .b .big{font-size:calc(var(--s48)*var(--u))}.slc .b:nth-of-type(2){grid-column:7/9}.slc .d{grid-column:7/-1;margin-top:calc(var(--s24)*var(--u))}.two{display:flex;flex-wrap:wrap;gap:calc(var(--s16)*var(--u)) calc(var(--s32)*var(--u))}
+#slope svg text{fill:var(--ink2)}#slope svg text.on{fill:var(--red)}#slope svg text.k{fill:var(--ink)}
+.whl .p{grid-column:1/7;background:#fff}.whl .q{grid-column:8/13}
+main .calcnote{margin-top:calc(var(--s32)*var(--u));color:var(--ink2)}
+/* hedgehog */
+#ng .grass{fill:none;stroke:var(--mute);stroke-width:1}#ng .thing{fill:var(--ink)}#ng .thing.no{fill:none;stroke:var(--ink);stroke-width:1.6}.ngc .b{grid-column:5/9}#ng image{pointer-events:none}
+@media (max-width:1023px){#brief .b1{display:flex}#brief .b3{height:auto;gap:calc(var(--s32)*var(--u)) var(--gut)}#brief .b2{margin:0}#slope .sc_{aspect-ratio:1/1}#slope .hl{left:4%;width:92%;top:34%}.slc{display:grid!important;grid-template-columns:1fr 1fr;gap:calc(var(--s24)*var(--u)) var(--gut)}.slc>*,.slc .b:nth-of-type(2){grid-column:auto}.slc .a,.slc .d{grid-column:1/-1}.slc .b .big{font-size:calc(var(--s32)*var(--u))}.slc .b:last-of-type{grid-column:1/-1}main svg text{font-size:11px}#lf-p{min-height:0}#inside .inb{margin-top:calc(var(--s24)*var(--u))}}
+</style>
+<link rel="icon" href="../_site/icon.svg" type="image/svg+xml"><link rel="icon" href="../_site/icon-32.png" sizes="32x32"><link rel="apple-touch-icon" href="../_site/icon-180.png">
+<meta property="og:type" content="website"><meta property="og:site_name" content="Norelith"><meta property="og:title" content="A lawn cut without a wire in the ground - Norelith"><meta property="og:description" content="A garden tool maker wanted a mower that finds its own way. No wire to bury, no beacons to set up. We built the machine, the electronics and the software that knows where it is.">
+<meta name="robots" content="noindex, nofollow">
+<style>
+html,body{overflow:hidden!important;height:100%;margin:0;padding:0!important;background:white}
+body>:not(main),main>:not(.active-sim),.bld,.whl,.calcnote{display:none!important}
+main{position:absolute!important;inset:0;padding:0!important;margin:0!important}
+main>.active-sim{display:block!important;position:absolute!important;left:50%;top:50%;width:100%;box-sizing:border-box;padding:28px 48px!important;background:white!important;transition:none!important;opacity:1!important;transform-origin:center}
+.active-sim .hd12{margin:0 0 32px!important}
+.active-sim .hd12 h2{font-size:52px!important;line-height:1.04!important}
+.active-sim .hd12 p{font-size:21px!important;line-height:1.25!important}
+</style></head>
+<body data-nav="projects">
+<script src="../_site/site.js"></script>
+<main>
+<section id="hero" class="px kh"><div class="kv"><img data-first="../_site/first/c15" fetchpriority="high" class="ser " data-v="hero" data-f="0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19" data-i="0" width="1000" height="641" alt="Robotic lawnmower in satin grey and graphite. Its shell lifts off and shows the chassis, wheels and electronics housing." decoding="async"><script>((e,r)=>e.src=e.dataset.first+(r?'-real':'-lines')+(innerWidth<768?'-m':!r&&devicePixelRatio<1.5?'-1x':'')+'.webp')(document.currentScript.previousElementSibling,document.documentElement.dataset.look==='real')</script></div><div class="ki"><span class="mono">Robotics &amp; Controls</span><h1>A lawn cut without a wire in the ground</h1><p>A garden tool maker wanted a mower that finds its own way. No wire to bury, no beacons to set up. We built the machine, the electronics and the software that knows where it is.</p><dl><div><dt>Duration</dt><dd>34 weeks</dd></div><div><dt>Team</dt><dd>5 engineers</dd></div><div><dt>Disciplines</dt><dd>Robotics · Electronics · Mechanical</dd></div><div><dt>Delivered</dt><dd>8 prototypes, CAD, boards, code</dd></div></dl></div></section>
+<section id="brief" class="px sec"><div class="g12 br_"><div class="b1"><span class="mono lab_">The brief</span><h2>1,000 m² a day, and nobody digs</h2><p>Today a robot mower needs a wire around the lawn and around every flower bed. A spade cuts it, frost lifts it, and the garden can never change. The client asked for the same quiet machine without the wire.</p></div>
+<div class="b2"><img class="lr" src="img/dock-real.webp" width="1000" height="600" alt="The mower in its charging dock. The dock is a slim wall with a flat plate that runs between the wheels." loading="lazy" decoding="async"><img class="lf" src="img/dock-real.webp" width="1000" height="600" alt="" loading="lazy" decoding="async"><img class="ll" src="img/dock-lines.webp" width="1000" height="600" alt="" loading="lazy" decoding="async"></div>
+<dl class="b3"><div><dt class="mono">Wire in the ground</dt><dd class="big">0<small>m</small></dd></div><div><dt class="mono">Blades stand still</dt><dd class="big">&lt; 2<small>s after a lift</small></dd></div><div><dt class="mono">Slope it must hold</dt><dd class="big">35<small>% on dry grass</small></dd></div><div><dt class="mono">Quiet at 5 m</dt><dd class="big">36<small>dB(A), calculated</small></dd></div></dl></div></section>
+
+<section id="lawn" class="active-sim px sec grey"><div class="hd12"><h2>Draw your lawn. It plans the lanes.</h2><p>Pull a corner. Drop a flower bed. The plan, the time and the charges are worked out again as you drag.</p></div>
+<div class="g12"><div class="cn"><svg id="lw" role="application" aria-label="Plan of a lawn with corners you can drag"></svg><p class="mono" id="lw-s"></p></div>
+<div class="lp"><div class="bg_"><span class="mono">Lawn</span><output class="big" id="lw-a"></output></div><div class="tw"><div><span class="mono">Time to cut</span><output class="t-h3" id="lw-t"></output></div><div><span class="mono">Battery charges</span><output class="t-h3" id="lw-c"></output></div><div><span class="mono">Way it drives</span><output class="t-h3" id="lw-d"></output></div><div><span class="mono">Turns</span><output class="t-h3" id="lw-n"></output></div></div>
+<label class="sl"><span class="r_"><span class="mono">Direction of the lanes</span><output class="mono" id="lw-g-o"></output></span><input type="range" id="lw-g" min="0" max="179" value="25" step="1"><span class="r_ mono en"><span>0°</span><span>179°</span></span></label><div class="tb"><button type="button" id="lw-best">Find the fastest direction</button><button type="button" id="lw-bed">Add a flower bed</button><button type="button" id="lw-go">Mow it</button></div></div></div></section>
+
+<section id="inside" class="px sec"><div class="hd12"><h2>How it finds its place</h2><p>Cut down the middle. Pick a part.</p></div><div class="inx"><div class="co_" data-co><div class="fr_"><img class="lr" src="img/half-real.webp" width="1000" height="560" alt="The mower cut along its middle: antenna under the cover, blade motor on its slide, battery at the back, board and cameras at the front." loading="lazy" decoding="async"><img class="lf" src="img/half-real.webp" width="1000" height="560" alt="" loading="lazy" decoding="async"><img class="ll" src="img/half-lines.webp" width="1000" height="560" alt="" loading="lazy" decoding="async"><svg class="ov" viewBox="0 0 1000 560" aria-hidden="true"><g class=""><polyline class="h" points="544.5,191.4 544.5,184.5 400,40"/><polyline class="l" points="544.5,191.4 544.5,184.5 400,40"/><circle class="d" cx="544.5" cy="191.4" r="4"/></g><g class=""><polyline class="h" points="313.4,113.9 239.5,40 180,40"/><polyline class="l" points="313.4,113.9 239.5,40 180,40"/><circle class="d" cx="313.4" cy="113.9" r="4"/></g><g class=""><polyline class="h" points="426.6,241.6 335.0,150 100,150"/><polyline class="l" points="426.6,241.6 335.0,150 100,150"/><circle class="d" cx="426.6" cy="241.6" r="4"/></g><g class=""><polyline class="h" points="240.7,294.9 135.6,400 100,400"/><polyline class="l" points="240.7,294.9 135.6,400 100,400"/><circle class="d" cx="240.7" cy="294.9" r="4"/></g><g class="on"><polyline class="h" points="507.8,328.2 507.8,352.2 400,460"/><polyline class="l" points="507.8,328.2 507.8,352.2 400,460"/><circle class="d" cx="507.8" cy="328.2" r="4"/></g><g class=""><polyline class="h" points="738.4,301.1 738.4,111.6 760,90"/><polyline class="l" points="738.4,301.1 738.4,111.6 760,90"/><circle class="d" cx="738.4" cy="301.1" r="4"/></g><g class=""><polyline class="h" points="832.3,297.6 832.3,207.7 860,180"/><polyline class="l" points="832.3,297.6 832.3,207.7 860,180"/><circle class="d" cx="832.3" cy="297.6" r="4"/></g></svg><button type="button" class="lb mono l" data-i="0" aria-pressed="false" style="left:40.00%;top:7.14%">Satellite antenna</button><button type="button" class="lb mono l" data-i="1" aria-pressed="false" style="left:18.00%;top:7.14%">Stop button</button><button type="button" class="lb mono l" data-i="2" aria-pressed="false" style="left:10.00%;top:26.79%">Lead screw</button><button type="button" class="lb mono l" data-i="3" aria-pressed="false" style="left:10.00%;top:71.43%">Battery</button><button type="button" class="lb mono l on" data-i="4" aria-pressed="true" style="left:40.00%;top:82.14%">Blade motor</button><button type="button" class="lb mono r" data-i="5" aria-pressed="false" style="left:76.00%;top:16.07%">Main board</button><button type="button" class="lb mono r" data-i="6" aria-pressed="false" style="left:86.00%;top:32.14%">Stereo cameras</button></div></div><div class="g12 inb"><div class="c1"><div class="ct" aria-live="polite"><div hidden><h3 class="t-h3">It looks at the sky through plastic only</h3><p>The ceramic antenna sits at the highest flat spot, on its own metal plate. Nothing metal is above it. In the open it gives the position to about 12 mm.</p></div><div hidden><h3 class="t-h3">One press, from above</h3><p>The switch opens the supply to the wheels and the blade motor directly. The software is told, but it is not asked.</p></div><div hidden><h3 class="t-h3">Cutting height, 20 to 60 mm</h3><p>A 2 mm thread, a small motor and a 16 to 40 gear. One motor turn moves the blades 0.8 mm.</p></div><div hidden><h3 class="t-h3">180 Wh, five cells in line, two side by side</h3><p>Charged and emptied over 70% of its range, not to the ends. It comes out through a hatch with four screws.</p></div><div><h3 class="t-h3">The whole motor slides up and down</h3><p>Its housing is a smooth can that passes through a wiper, like a fork leg. If the skid plate meets a root, motor and disc float up to 12 mm.</p></div><div hidden><h3 class="t-h3">One board for driving, cutting and seeing</h3><p>It sits in the dry front of the chassis, a hand's width behind the cameras, with a finned heat sink on the processor.</p></div><div hidden><h3 class="t-h3">Two eyes, 80 mm apart</h3><p>They measure how far away things are, and they recognise trunks, posts and edges from the first tour of the garden.</p></div></div></div><p class="c2">The shell is a loose cap. It stands on four hollow rubber cones, and four magnets tell the board when it is pushed or lifted.</p></div></div></section>
+
+<section id="trees" class="px sec grey"><div class="hd12"><h2>Under the tree, satellites are off by 1.7&nbsp;m. The mower is not.</h2><p>Pull the edge of the tree, or drive the mower. Leaves block the sky, so the mower counts its own wheels and turns, and looks at things that do not move.</p></div>
+<svg id="tr" role="img" aria-label="Position error along one lane under a tree, satellites alone against the fused estimate"></svg>
+<div class="g12 trc"><div class="a"><label class="sl"><span class="r_"><span class="mono">Where the mower is</span><output class="mono" id="tr-x-o"></output></span><input type="range" id="tr-x" min="-4" max="16" value="6" step="0.1"><span class="r_ mono en"><span>Open lawn</span><span>Far side</span></span></label><label class="sl"><span class="r_"><span class="mono">Width of the tree</span><output class="mono" id="tr-w-o"></output></span><input type="range" id="tr-w" min="2" max="12" value="9" step="0.1"><span class="r_ mono en"><span>2 m</span><span>12 m</span></span></label><button type="button" class="tgl" id="tr-c" aria-pressed="true"><i></i><span><b>Cameras see</b><span>Turn them off to blind it</span></span></button></div><div class="b"><div class="bg_"><span class=mono>Satellites alone</span><output class="big" id='tr-s'></output></div><div class="bg_"><span class=mono>The mower's own estimate</span><output class="big" id='tr-f'></output></div></div><div class="c" aria-live="polite"><h3 class="t-h3" id="tr-h"></h3><p id="tr-p"></p></div></div><p class="mono calcnote">Calculated. 1.7 m is from a published test of RTK receivers in a forest. A garden tree is often kinder.</p></section>
+
+<section id="lift" class="px sec"><div class="hd12"><h2>Lift it, and the blades stop in 0.6 s</h2><p>The shell rises 5 mm on its rubber mounts before the wheels leave the ground. That is the signal.</p></div>
+<div class="g12"><div class="lv"><img class="ser " data-v="under" data-f="0,1,2,3,4,5,6,7,8,9,10,11" data-i="0" src="img/under-00-lines.webp" width="1000" height="700" alt="The mower from below: a disc with three small swinging blades and a skid plate under it" decoding="async"><span class="mono" id="lf-r"></span></div>
+<div class="lc"><div class="tb" role="group" aria-label="How it stops"><button type="button" id="lf-b" class="on" aria-pressed="true">Motor brakes the disc</button><button type="button" id="lf-n" aria-pressed="false">Only cut the power</button></div><label class="sl"><span class="r_"><span class="mono">How fast you lift</span><output class="mono" id="lf-v-o"></output></span><input type="range" id="lf-v" min="0.1" max="1" value="0.3" step="0.05"><span class="r_ mono en"><span>Careful</span><span>Snatched</span></span></label><svg id="lf" role="img" aria-label="Disc speed against time after the lift"></svg><div class="tw"><div><span class="mono">Hand to standstill</span><output class="t-h3" id="lf-t"></output></div><div><span class="mono">Mower is this high</span><output class="t-h3" id="lf-h"></output></div></div><p id="lf-p"></p><div class="tb"><button type="button" id="lf-go">Lift it now</button></div></div></div>
+<div class="g12 bld"><div class="p"><img class="lr" src="img/blade-real.webp" width="1000" height="680" alt="Close-up of one pivoting blade on its shoulder screw at the edge of the disc" loading="lazy" decoding="async"><img class="lf" src="img/blade-real.webp" width="1000" height="680" alt="" loading="lazy" decoding="async"><img class="ll" src="img/blade-lines.webp" width="1000" height="680" alt="" loading="lazy" decoding="async"></div><div class="q"><h3 class="t-h3">A blade that gives way</h3><p>Each blade weighs 4 g and swings on a screw. At 2,400 turns a minute the tip runs at 30 m/s and carries 1.3 J. When it meets a branch it folds back behind the disc edge instead of breaking.</p></div></div></section>
+
+<section id="slope" class="px sec grey"><div class="hd12"><h2>Going up is easy. Coming down decides.</h2><p>Tilt the lawn. The motors never run out of strength. The grass runs out of grip.</p></div>
+<div class="g12"><div class="sv"><div class="sc_" id="sl-s"><div class="hl"><img class="lr" src="img/side-real.webp" width="1000" height="420" alt="The mower from the side" loading="lazy" decoding="async"><img class="lf" src="img/side-real.webp" width="1000" height="420" alt="" loading="lazy" decoding="async"><img class="ll" src="img/side-lines.webp" width="1000" height="420" alt="" loading="lazy" decoding="async"><svg class="gr" id="sl-a" aria-hidden="true"></svg></div><b class="t-h3" id="sl-w"></b></div></div>
+<div class="sp"><svg id="sl" role="img" aria-label="Grip needed and grip there is, against the slope"></svg></div></div>
+<div class="g12 slc"><div class="a"><label class="sl"><span class="r_"><span class="mono">Slope</span><output class="mono" id="sl-p-o"></output></span><input type="range" id="sl-p" min="0" max="60" value="35" step="1"><span class="r_ mono en"><span>Flat</span><span>60%</span></span></label><div class="two"><div class="tb" role="group" aria-label="Direction"><button type="button" id="sl-u">Uphill</button><button type="button" id="sl-d">Downhill</button></div><div class="tb" role="group" aria-label="Grass"><button type="button" id="sl-y">Dry</button><button type="button" id="sl-e">Wet</button></div></div></div><div class="b"><div class="bg_"><span class=mono>Grip used</span><output class="big" id='sl-g'></output></div></div><div class="b"><div class="bg_"><span class=mono>Torque at each wheel</span><output class="big" id='sl-t'></output></div></div><div class="b"><div class="bg_"><span class=mono>Current in each motor</span><output class="big" id='sl-i'></output></div></div><p class="d" id="sl-x" aria-live="polite"></p></div><p class="mono calcnote">Calculated for 9.3 kg. Grip on grass: 0.75 dry and 0.55 wet are design values.</p>
+<div class="g12 whl"><div class="p"><img class="lr" src="img/wheel-real.webp" width="1000" height="740" alt="The drive wheel cut through its axle: motor, planetary gearbox, bearing and tyre in one line" loading="lazy" decoding="async"><img class="lf" src="img/wheel-real.webp" width="1000" height="740" alt="" loading="lazy" decoding="async"><img class="ll" src="img/wheel-lines.webp" width="1000" height="740" alt="" loading="lazy" decoding="async"></div><div class="q"><h3 class="t-h3">Motor, gear and wheel on one line</h3><p>A 35 mm motor turns 105 times for each turn of the wheel. The chassis bearing carries the weight, so the gearbox only carries torque. At its current limit the pair could pull five times harder than wet grass can hold.</p></div></div></section>
+
+<section id="night" class="px sec"><div class="hd12"><h2>It has to see a hedgehog before it touches one</h2><p>In 2021, researchers from Oxford and Aalborg tested 18 robot mowers with hedgehogs that had already died. The mowers had to touch them to notice them. So this one looks first, and stays in at night.</p></div>
+<svg id="ng" role="img" aria-label="Side view to scale: how far away the cameras can name an object in the grass"></svg>
+<div class="g12 ngc"><div class="a"><div class="tb" id="ng-o" role="group" aria-label="What is in the grass"><button type="button" data-k="adult">Hedgehog</button><button type="button" data-k="young">Young hedgehog</button><button type="button" data-k="ball">Football</button><button type="button" data-k="hose">Garden hose</button></div><label class="sl"><span class="r_"><span class="mono">Height of the grass</span><output class="mono" id="ng-g-o"></output></span><input type="range" id="ng-g" min="25" max="90" value="50" step="1"><span class="r_ mono en"><span>25 mm</span><span>90 mm</span></span></label><button type="button" class="tgl" id="ng-d" aria-pressed="false"><i></i><span><b>Dusk</b><span>Less light, so it needs a bigger picture</span></span></button></div><div class="b"><div class="bg_"><span class=mono>Named from</span><output class="big" id='ng-r'></output></div></div><div class="c" aria-live="polite"><h3 class="t-h3" id="ng-h"></h3><p id="ng-p"></p></div></div><p class="mono calcnote">Calculated from the lens: an animal must fill 24 pixels in daylight, 60 at dusk.</p></section>
+<section id="week" class="px sec dk"><div class="hd12"><h2>Week 21: brown lines behind the apple tree</h2><p>Five days from the log of the third prototype.</p></div><ol class="wk"><li><span class="mono">Monday</span><h3 class="t-h4">Stripes of long grass</h3><p>The test lawn shows uncut strips, up to 40 mm wide, always behind the tree. In the open it is perfect.</p></li><li><span class="mono">Tuesday</span><h3 class="t-h4">It is not the wheels</h3><p>The controls engineer drives the same 9 m by hand and compares wheel counts with a tape. The wheels are right to 20 mm.</p></li><li><span class="mono">Wednesday</span><h3 class="t-h4">The gyro is warm</h3><p>The electronics engineer blows cold air on the board, and the error halves. The gyro sat 6 mm from the processor and drifted as it heated up.</p></li><li><span class="mono">Thursday</span><h3 class="t-h4">A slot and 25 mm</h3><p>The gyro moves 25 mm away, behind a slot milled in the board. The software now also sets it to zero every time the wheels stand still.</p></li><li><span class="mono">Friday</span><h3 class="t-h4">40 lanes under the tree</h3><p>Largest side error against the survey pole: 16 mm. The calculation says 15. No stripes.</p></li></ol></section><section id="handover" class="px sec grey"><div class="hd12"><h2>Yours, completely</h2><p>All files in open or native formats. No licence from us, no locked code.</p></div><ul class="pk_"><li><img src="../_site/ui/hand-cad.svg" width="190" height="190" alt="" loading="lazy"><div><b class="t-h4">Mechanical model</b><p>Every part in STEP and native CAD, with drawings and tolerances for the moulded parts.</p></div></li><li><img src="../_site/ui/hand-board.svg" width="190" height="190" alt="" loading="lazy"><div><b class="t-h4">Boards</b><p>Schematics, layout and parts list for the main, blade motor and dock boards.</p></div></li><li><img src="../_site/ui/hand-code.svg" width="190" height="190" alt="" loading="lazy"><div><b class="t-h4">Navigation code</b><p>The planner and the position filter in source, with the tests that run on recorded drives.</p></div></li><li><img src="../_site/ui/hand-test.svg" width="190" height="190" alt="" loading="lazy"><div><b class="t-h4">Recorded drives</b><p>Logs of every test lawn, so a change in the code can be replayed before it touches grass.</p></div></li><li><img src="../_site/ui/hand-guide.svg" width="190" height="190" alt="" loading="lazy"><div><b class="t-h4">Safety file</b><p>Risk assessment and test plan against EN 50636-2-107, ready for an accredited lab.</p></div></li><li><img src="../_site/ui/hand-guide.svg" width="190" height="190" alt="" loading="lazy"><div><b class="t-h4">Service guide</b><p>Blades, battery and wheels, each with the tools and the minutes it takes.</p></div></li></ul></section>
+<section id="related" class="px sec"><div class="hd12"><h2>More from the workshop</h2><p>Three more projects by the same small team.</p></div><div class="three"><div class="card rv" data-no="16"><div class="pic"><a class="art" href="https://genuine-meerkat-014e28.netlify.app/c16/" target="_blank" rel="noopener" tabindex="-1"><img data-card="16" alt="" loading="lazy" decoding="async"></a></div><a class="cap" href="https://genuine-meerkat-014e28.netlify.app/c16/" target="_blank" rel="noopener"><span class="idx mono">Robotics &amp; Controls</span><h2>Two tracks, no driver, back by dark</h2><span class="go" aria-hidden="true">→</span></a></div><div class="card rv" data-no="08"><div class="pic"><a class="art" href="https://genuine-meerkat-014e28.netlify.app/c08/" target="_blank" rel="noopener" tabindex="-1"><img data-card="08" alt="" loading="lazy" decoding="async"></a></div><a class="cap" href="https://genuine-meerkat-014e28.netlify.app/c08/" target="_blank" rel="noopener"><span class="idx mono">AI &amp; Data</span><h2>Every cup measured to within 0.6%</h2><span class="go" aria-hidden="true">→</span></a></div><div class="card rv" data-no="07"><div class="pic"><a class="art" href="https://genuine-meerkat-014e28.netlify.app/c07/" target="_blank" rel="noopener" tabindex="-1"><img data-card="07" alt="" loading="lazy" decoding="async"></a></div><a class="cap" href="https://genuine-meerkat-014e28.netlify.app/c07/" target="_blank" rel="noopener"><span class="idx mono">Robotics &amp; Controls</span><h2>Assist that arrives 40 ms before the step</h2><span class="go" aria-hidden="true">→</span></a></div></div></section>
+<section id="cta" class="px dark"><div><h2>Building something that has to find its own way?</h2><p>Tell us where it has to go and what must never happen. We will tell you in one call how it could know where it is.</p></div>
+ <a class="btn" data-mail href="mailto:hello@norelith.com">Start a project <span>→</span></a></section>
+</main>
+<footer class="px dark">
+ <div class="top">
+  <a class="logo" href="https://genuine-meerkat-014e28.netlify.app/projects/" target="_blank" rel="noopener"><img src="../_site/ui/logo-ink.svg" alt="Norelith"></a>
+  <div class="cols">
+   <div class="col" id="fsvc"><span class="mono">Services</span></div>
+   <div class="col"><span class="mono">Studio</span><a href="#all">Projects</a><a href="https://genuine-meerkat-014e28.netlify.app/process/" target="_blank" rel="noopener">Process</a></div>
+   <div class="col"><span class="mono">Contact</span><a data-mail href="mailto:hello@norelith.com">Book a call</a><a href="mailto:hello@norelith.com">hello@norelith.com</a></div>
+  </div>
+ </div>
+ <div class="bot"><span class="mono">© 2027 Norelith · Engineering consultancy</span><span class="mono">Drawn to scale</span></div>
+</footer>
+<script>
+const root = document.documentElement;
+const scale = () => root.style.setProperty('--u', (NRL.small.matches ? 1 : root.clientWidth / 1600) + 'px');
+scale(); addEventListener('resize', scale);
+document.getElementById('fsvc').insertAdjacentHTML('beforeend', NRL.SERVICES.map(([t, , u]) => `<a href="${u}">${t.replace('&', '&amp;')}</a>`).join(''));
+document.querySelectorAll('[data-mail]').forEach(a => a.href = NRL.MAIL);
+document.querySelectorAll('footer a[href="#all"]').forEach(a => a.href = '../projects/');
+NRL.chapters([["brief", "", "The brief"], ["lawn", "", "Your lawn"], ["inside", "", "Inside"], ["trees", "", "Under trees"], ["lift", "", "Lift it"], ["slope", "", "The slope"], ["night", "", "Hedgehogs"], ["week", "", "Week 21"], ["handover", "", "Handover"], ["related", "", "Related"]]);
+const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target) } }), { rootMargin: '0px 0px -6% 0px' });
+document.querySelectorAll('.rv').forEach(x => io.observe(x));
+</script>
+<script>const D={"K":{"m":9.3,"yc":51.0,"h":0.124,"J":0.00104,"R":0.105,"yf":-173.0,"yr":150.0,"crr":0.1,"ratio":104.8,"eta":0.73,"kt":0.036,"i0":0.25,"imax":4.0,"mudry":0.75,"muwet":0.55,"v":0.4,"rpm":2400.0,"rt":0.12,"rp":0.086,"ibrake":10.0,"ktb":0.042,"tfric":0.012,"kwind":1.6e-07,"tdeb":0.02,"trip":5.0,"W":240.0,"pitch":180.0,"pmin":100.0,"tturn":4.0,"pcam":9.0,"pcut":18.0,"pidle":8.0,"drv":0.88,"vbat":18.0,"ah":10.0,"use":0.7,"ichg":5.0,"s0":33.0,"fpx":537.0,"npx":24.0,"npxd":60.0,"dec":1.5,"treact":0.25,"nose":0.04,"marg":0.1,"L":0.323,"a":0.224},"SIDE":{"w":700,"h":294.0,"nose":660.0,"wheel":294.0}};
+// Shared by every consumer case page: frame series that follow Settings > Graphics, the player on the top picture, callouts. Everything a page needs is on K.
+const K = (() => {
+  const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)], root = document.documentElement, calm = matchMedia('(prefers-reduced-motion:reduce)').matches, hold = new URLSearchParams(location.search).has('hold') || calm;
+  const clamp = (x, a, b) => Math.min(b, Math.max(a, x)), num = (n, d = 0) => (+n).toLocaleString('en-GB', { minimumFractionDigits: d, maximumFractionDigits: d }), press = (l, b) => l.forEach(x => { x.classList.toggle('on', x === b); x.setAttribute('aria-pressed', x === b) });
+  const seen = (e, f, m = '0px') => new IntersectionObserver((q, o) => q.some(x => x.isIntersecting) && (o.disconnect(), f()), { rootMargin: m }).observe(e), inview = (e, f) => new IntersectionObserver(q => f(q[q.length - 1].isIntersecting), { threshold: .25 }).observe(e);
+  const look = e => ({ real: 'real', full: 'full', mix: e.closest('#hero') ? 'full' : 'lines' })[root.dataset.look] || 'lines', all = new Map();
+  // a frame series: K.ser(img).show(i) with i = 0 ... n - 1; frames load when the section comes near
+  function ser(e) { if (all.has(e)) return all.get(e); const F = e.dataset.f.split(','), c = {}, still = i => e.dataset.first && !s.run && i === (+e.dataset.i || 0) && look(e) !== 'full', src = i => still(i) ? e.dataset.first + `-${look(e)}${innerWidth < 768 ? '-m' : look(e) === 'lines' && devicePixelRatio < 1.5 ? '-1x' : ''}.webp` : `img/${e.dataset.v}-${F[i].padStart(2, '0')}-${look(e)}.webp`;
+    const s = { n: F.length, i: +e.dataset.i || 0, on: false, run: false, ready: () => F.every((_, i) => c[look(e) + i]?.complete), show(i) { s.i = i = clamp(Math.round(i), 0, F.length - 1); const q = c[look(e) + i]; if (s.on ? q?.complete : 1) { e.src = src(i); e.dataset.at = i } else if (q) q.onload = () => s.i === i && (e.src = src(i)) }, load() { s.on = true; const l = look(e); F.forEach((_, i) => { if (!c[l + i]) { c[l + i] = new Image(); c[l + i].src = src(i) } }); s.show(s.i) } };
+    all.set(e, s); s.show(s.i); if (!e.dataset.first) seen(e, s.load, '500px'); return s }   // data-first (the top picture): one still, the first frame of the model or film that follows; the series loads only if neither comes (hero)
+  $$('.ser').forEach(ser); new MutationObserver(() => all.forEach(s => s.on ? s.load() : s.show(s.i))).observe(root, { attributes: true, attributeFilter: ['data-look'] });
+  // the top picture: H = { steps: [[first frame index, words], ...], fps, back: true = plays back to the start, loop: true = wraps round, rest: seconds at the ends }
+  function hero(H) { const box = $('.kv'), s = ser($('.ser', box));
+    // Line drawings: the same movement as a model you can turn, with a callout on every part (as Case 10); the picture series stays for the other Graphics settings
+    if (H.live) { const l3 = document.createElement('div'); l3.className = 'l3'; box.append(l3); const rect = { x: 0, y: 0, get w() { return box.clientWidth }, get h() { return box.clientWidth * 672 / 1048 } };
+      import('../_site/hero.js').then(({ hero }) => { const h = hero(l3, { name: H.live, rect, words: H.words, move: H, only: 'lines' }); if (hold) h.play(false); inview(box, v => v) }) }
+    // Realistic: the same movement as a film with its own player (film.js); until it is loaded the first picture stands still
+    if (H.film) import('../_site/film.js').then(m => m.filmHero(box, H.film, { phone: innerWidth < 768 })).catch(() => box.classList.add('nofilm'));
+    // the picture series and its player: only when there is no model or film to wait for (slow line, saved data, a failed download). Never while one is on its way
+    const alone = () => root.dataset.look === 'lines' ? !H.live || $('.l3', box).dataset.q === 'still' : !H.film || box.classList.contains('nofilm');
+    import('../_site/player.js').then(({ player }) => {
+    let on = !hold, vis = true, x = s.i, dir = 1, last = 0, wait = 0; const st = H.steps, at = i => st.reduce((a, q, k) => i >= q[0] ? k : a, 0);
+    const p = player({ onPlay() { on = !on; p.playing(on); wait = 0 }, onStep(k) { on = false; p.playing(false); x = st[k][0]; if (H.mid) x = Math.min(s.n - 1, x + 0); s.show(x); p.set(k) } }); box.append(p.el); p.steps(st.map(q => q[1])); p.playing(on); p.set(at(Math.round(x))); inview(box, v => vis = v);
+    const tick = t => { requestAnimationFrame(tick); const d = Math.min(.1, (t - last) / 1000); last = t;
+      if (alone() !== s.run) { s.run = !s.run; box.classList.toggle('alone', s.run); if (s.run) s.load(); else { s.on = false; s.show(x = +$('.ser', box).dataset.i || 0); dir = 1; wait = 0 } }
+      if (!s.run) return;
+      if (!on || !vis || !s.ready() ) return; if (wait > 0) { wait -= d; return } x += d * (H.fps || 12) * dir;
+      if (H.loop) { if (x >= s.n) { x -= s.n; wait = H.rest ?? 0 } } else if (x >= s.n - 1) { x = s.n - 1; wait = H.rest ?? 1; if (H.back === false) { x = 0 } else dir = -1 } else if (x <= 0 && dir < 0) { x = 0; dir = 1; wait = H.rest ?? 1 }
+      const i = Math.min(s.n - 1, Math.floor(x + (H.loop ? 0 : .5))); if (i !== s.i) s.show(i); p.set(at(i)) }; requestAnimationFrame(tick) }) }
+  // callouts: hover or press a label; the words show in the section's .ct
+  $$('[data-co]').forEach(w => { const sec = w.closest('section'), g = $$('.ov g', w), row = document.createElement('div'); row.className = 'lr_'; $$('.lb', w).forEach(b => row.append(b.cloneNode(true))); w.append(row); const lb = $$('.lb', w), tx = $$('.ct>div', sec);
+    const go = i => { lb.forEach(b => { const on = +b.dataset.i === i; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on) }); g.forEach((e, k) => e.classList.toggle('on', k === i)); tx.forEach((e, k) => e.hidden = k !== i) }; lb.forEach(b => { b.onclick = () => go(+b.dataset.i); b.addEventListener('pointerenter', e => e.pointerType === 'mouse' && go(+b.dataset.i)) }) });
+  return { $, $$, ser, hero, clamp, num, press, seen, inview, calm, hold } })();
+
+K.hero({"steps": [[0, "Ready to mow"], [7, "Shell off its four mounts"], [18, "Lid off: battery, drives, main board"]], "fps": 9, "rest": 1.6, "live": "c15", "words": {"stop": ["Stop button", "Opens the supply to wheels and blade motor directly"], "antenna": ["Satellite antenna", "Looks at the sky through plastic only"], "cameras": ["Stereo cameras", "Two eyes, 80 mm apart"], "display": ["Display", "Under the shell's edge"], "rain": ["Rain sensor", "Two pins at the top"], "rubbers": ["Rubber mounts", "Four hollow cones. Magnets tell when it is lifted"], "shell": ["Shell", "A loose cap that rises 5 mm before the wheels do"], "battery": ["Battery, 180 Wh", "Out through a hatch with four screws"], "height": ["Cutting height", "20 to 60 mm, 0.8 mm for each motor turn"], "blades": ["Blades", "Three of 4 g, swinging on a screw"], "skid": ["Skid plate", "Lifts motor and disc over a root"], "cutmotor": ["Blade motor", "The whole motor slides up and down"], "board": ["Main board", "Driving, cutting and seeing on one board"], "drive": ["Drive motor", "105 turns for one turn of the wheel"], "wheels": ["Drive wheel", "Its bearing carries the weight, not the gearbox"], "caster": ["Front caster", "Turns with the mower"], "contacts": ["Charging contacts", "Meet the plate of the dock"], "lid": ["Lid", "Keeps the electronics dry"], "chassis": ["Chassis", "Carries the wheels, the motors and the battery"], "cover": ["Cover", "Plastic only, so the antenna sees the sky"]}, "film": "c15"}); import('../_site/cards.js').then(m => K.$$('#related .card').forEach(e => m.card(e, e.dataset.no)));
+// the maths is calc.py's, worked out live
+const { $: q, $$: qq, clamp, num, press } = K, k = D.K, g = 9.81, set = (id, v, u = '') => { q('#' + id).innerHTML = v + (u ? `<small>${u}</small>` : '') }, val = id => +q('#' + id).value;
+const outp = (id, v) => q('#' + id + '-o').textContent = v, draws = [], fit = f => { draws.push(f); f() };
+let wide = innerWidth; addEventListener('resize', () => { if (innerWidth !== wide) { wide = innerWidth; draws.forEach(f => f()) } });
+const phone = () => innerWidth < 1024, box = (e, h) => { const w = Math.round(e.clientWidth || e.getBoundingClientRect().width); e.setAttribute('viewBox', `0 0 ${w} ${h}`); e.style.height = h + 'px'; return w };
+const L = (x1, y1, x2, y2, c) => `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" class="${c}"/>`, T = (x, y, t, a = 'start', c = '') => `<text x="${x}" y="${y}" text-anchor="${a}" class="${c}">${t}</text>`, path = (P, c) => `<path class="${c}" d="M${P.map(p => p.map(v => v.toFixed(1)).join(' ')).join('L')}"/>`;
+const drag = (e, start, move) => e.addEventListener('pointerdown', ev => { const t = start(ev); if (t == null) return; ev.preventDefault(); e.setPointerCapture(ev.pointerId); const m = v => move(v, t), up = () => { e.removeEventListener('pointermove', m); e.removeEventListener('pointerup', up); e.removeEventListener('pointercancel', up) }; e.addEventListener('pointermove', m); e.addEventListener('pointerup', up); e.addEventListener('pointercancel', up); m(ev) });
+const at = (e, ev) => { const r = e.getBoundingClientRect(); return [ev.clientX - r.left, ev.clientY - r.top] };
+
+/* ---- draw the lawn (metres) */
+{ const e = q('#lw'), P = [[1.5, 1.8], [17, 1], [27.7, 2.8], [26.8, 9], [19, 10.2], [17, 14.6], [2.5, 13.8]], B = [[9, 6, 1.6]]; let S = 1, W = 0, plan, run = 0, raf = 0, hold_ = null;
+  const HW = 29, HH = 15.6, area = p => Math.abs(p.reduce((a, [x, y], i) => { const [u, v] = p[(i + 1) % p.length]; return a + x * v - u * y }, 0)) / 2, per = p => p.reduce((a, [x, y], i) => { const [u, v] = p[(i + 1) % p.length]; return a + Math.hypot(u - x, v - y) }, 0);
+  const inner = .1 + .12;      // the edge lap covers this strip
+  function make(deg) { const a = deg * Math.PI / 180, c = Math.cos(a), s = Math.sin(a), R = P.map(([x, y]) => [x * c + y * s, -x * s + y * c]), O = B.map(([x, y, r]) => [x * c + y * s, -x * s + y * c, r + inner]), ys = R.map(p => p[1]), y0 = Math.min(...ys) + inner, y1 = Math.max(...ys) - inner, p = k.pitch / 1000, lanes = []; let len = 0, row = 0;
+    for (let y = y0; y <= y1 + 1e-9; y += p, row++) { const X = []; R.forEach(([x, v], i) => { const [u, w] = R[(i + 1) % R.length]; if (v <= y !== w <= y) X.push(x + (y - v) / (w - v) * (u - x)) }); X.sort((m, n) => m - n); let I = [];
+      for (let i = 0; i + 1 < X.length; i += 2) I.push([X[i] + inner, X[i + 1] - inner]);
+      for (const [ox, oy, r] of O) { const d = r * r - (y - oy) ** 2; if (d <= 0) continue; const h = Math.sqrt(d); I = I.flatMap(([m, n]) => ox + h <= m || ox - h >= n ? [[m, n]] : [[m, ox - h], [ox + h, n]]) }
+      I = I.filter(([m, n]) => n - m > .15); if (row % 2) I = I.reverse().map(([m, n]) => [n, m]); for (const [m, n] of I) { lanes.push([m * c - y * s, m * s + y * c, n * c - y * s, n * s + y * c]); len += Math.abs(n - m) } }
+    const edge = per(P) + B.reduce((t, b) => t + 2 * Math.PI * b[2], 0), dist = len + edge, t = dist / k.v + lanes.length * k.tturn; return { lanes, dist, t, n: lanes.length } }
+  const watts = k.crr * k.m * g * k.v / k.eta / k.drv + 2 * k.i0 + k.pcut + k.pidle + k.pcam;
+  function show() { const A = area(P) - B.reduce((t, b) => t + Math.PI * b[2] ** 2, 0), d = val('lw-g'); plan = make(d); outp('lw-g', d + '°'); set('lw-a', num(A), 'm²'); const h = Math.floor(plan.t / 3600), m = Math.round(plan.t % 3600 / 60); q('#lw-t').textContent = m === 60 ? `${h + 1} h 0 min` : `${h} h ${m} min`; q('#lw-c').textContent = num(plan.t / 3600 * watts / (k.vbat * k.ah * k.use), 2); q('#lw-d').textContent = num(plan.dist / 1000, 2) + ' km'; q('#lw-n').textContent = num(plan.n); q('#lw-s').textContent = `Lanes ${k.pitch} mm apart, each cut ${k.W} mm wide`; paint() }
+  function paint() { W = box(e, Math.round((e.clientWidth || 300) * HH / HW)); S = W / HW; const f = v => (v * S).toFixed(1), seg = l => `M${f(l[0])} ${f(l[1])}L${f(l[2])} ${f(l[3])}`, n = plan.lanes.length, d = run * n, full = Math.floor(d), r = phone() ? 9 : 7;
+    let cur = ''; let bot = ''; if (run > 0 && run < 1) { const l = plan.lanes[full], u = d - full, x = l[0] + (l[2] - l[0]) * u, y = l[1] + (l[3] - l[1]) * u; cur = seg([l[0], l[1], x, y]); bot = `<rect class="bot" x="${-5}" y="${-4}" width="10" height="8" rx="2" transform="translate(${f(x)} ${f(y)}) rotate(${Math.atan2(l[3] - l[1], l[2] - l[0]) * 57.3})"/>` }
+    e.innerHTML = `<path class="lane" d="${plan.lanes.map(seg).join('')}"/>${run ? `<path class="done" stroke-width="${f(k.W / 1000)}" d="${plan.lanes.slice(0, full).map(seg).join('')}${cur}"/>` : ''}<path class="edge" d="M${P.map(p => f(p[0]) + ' ' + f(p[1])).join('L')}Z"/>` + B.map((b, i) => `<circle class="bed" cx="${f(b[0])}" cy="${f(b[1])}" r="${f(b[2])}"/><circle class="hit" data-b="${i}" cx="${f(b[0])}" cy="${f(b[1])}" r="${Math.max(24, b[2] * S)}"/>`).join('') + bot + P.map((p, i) => `<circle class="hd" cx="${f(p[0])}" cy="${f(p[1])}" r="${r}"/><circle class="hit" data-p="${i}" cx="${f(p[0])}" cy="${f(p[1])}" r="24"/>`).join('') }
+  const cross = () => P.some((a, i) => P.some((c, j) => { if (Math.abs(i - j) < 2 || Math.abs(i - j) === P.length - 1) return false; const b = P[(i + 1) % P.length], d = P[(j + 1) % P.length], o = (p, r, s) => Math.sign((r[0] - p[0]) * (s[1] - p[1]) - (r[1] - p[1]) * (s[0] - p[0])); return o(a, b, c) !== o(a, b, d) && o(c, d, a) !== o(c, d, b) }));
+  const stop = () => { cancelAnimationFrame(raf); run = 0; q('#lw-go').textContent = 'Mow it' };
+  drag(e, ev => { const t = ev.target.dataset; if (t.p == null && t.b == null) return null; stop(); return t.p != null ? P[+t.p] : B[+t.b] }, (ev, o) => { const [x, y] = at(e, ev), was = [o[0], o[1]]; o[0] = clamp(x / S, .6, HW - .6); o[1] = clamp(y / S, .6, HH - .6); if (o.length === 2 && cross()) { o[0] = was[0]; o[1] = was[1] } show() });
+  q('#lw-g').oninput = () => { stop(); show() }; q('#lw-best').onclick = () => { stop(); let b = 0, t = 1e9; for (let d = 0; d < 180; d++) { const u = make(d).t; if (u < t) { t = u; b = d } } q('#lw-g').value = b; show() };
+  q('#lw-bed').onclick = ev => { stop(); if (B.length > 1) B.splice(1); else B.push([22, 6, 1.3]); ev.target.textContent = B.length > 1 ? 'Take the bed away' : 'Add a flower bed'; show() };
+  q('#lw-go').onclick = ev => { if (run > 0 && run < 1) { stop(); paint(); return } if (K.calm) { run = 1; paint(); return } const t0 = performance.now(); ev.target.textContent = 'Stop'; const tick = t => { run = clamp((t - t0) / 9000, .0001, 1); paint(); if (run < 1) raf = requestAnimationFrame(tick); else ev.target.textContent = 'Mow it again' }; raf = requestAnimationFrame(tick) };
+  fit(show); window.LAWN = { P, B, make, get plan() { return plan } } }
+
+/* ---- under the tree */
+const sat = (x, w) => { let u = clamp(Math.min(x + .5, w + .5 - x), 0, 1); u = u * u * (3 - 2 * u); return 12 * (1720 / 12) ** u }, pitch = s => clamp(k.W - 3 * Math.SQRT2 * s, k.pmin, k.pitch);
+function fuse(w, cam) { let a = 64, b = 0, c = 9; const R = [], ds = .1; for (let i = 0; i <= 200; i++) { const x = -4 + i * ds; a += 2 * ds * b + ds * ds * c + 6 * ds; b += ds * c; c += 1.2 * ds; for (const s of [sat(x, w) ** 2 * 12, ...(cam ? [8100] : [])]) { const S = a + s, k1 = a / S, k2 = b / S; c -= k2 * b; b *= 1 - k1; a *= 1 - k1 } R.push([x, Math.sqrt(a)]) } return R }
+{ const e = q('#tr'), c = q('#tr-c'); let X, U;
+  function show() { const w = val('tr-w'), cam = c.getAttribute('aria-pressed') === 'true', F = fuse(w, cam), stop = F.find(p => p[1] > k.s0), want = val('tr-x'), x = stop ? Math.min(want, stop[0]) : want, i = Math.round((x + 4) * 10), s = F[i][1], sa = sat(x, w); outp('tr-x', num(want, 1) + ' m'); outp('tr-w', num(w, 1) + ' m');
+    set('tr-s', sa >= 1000 ? num(sa / 1000, 1) : num(sa), sa >= 1000 ? 'm' : 'mm'); set('tr-f', num(s), 'mm');
+    const held = stop && want >= stop[0]; q('#tr-h').textContent = held ? `Blades off after ${num(stop[0], 1)} m` : pitch(s) < k.pitch - .5 ? `Lanes move closer, ${num(pitch(s))} mm` : 'Full lanes, 180 mm'; q('#tr-p').textContent = held ? 'The estimate passed 33 mm. It could now miss the edge by 100 mm, so the mower stops cutting, backs out to the open sky and leaves this strip for another day.' : pitch(s) < k.pitch - .5 ? 'It is a little less sure of its place, so it overlaps more. No strip of long grass is left behind.' : 'Each lane overlaps the last by 60 mm. That is three times the error between two passes.';
+    const H = phone() ? 440 : clamp(Math.round(innerHeight * .46), 380, 560), W = box(e, H), m = phone() ? 40 : 64, gy = H * .43; X = v => m + (v + 4) / 20 * (W - m - 20); U = p => (p - m) / (W - m - 20) * 20 - 4; const y0 = H - 40, y1 = gy + 44, Y = v => y0 - Math.log10(v / 5) / Math.log10(400) * (y0 - y1), mid = X(w / 2), rx = (X(w) - X(0)) / 2; let h = `<rect class="shade" x="${X(0)}" y="${gy}" width="${X(w) - X(0)}" height="${y0 - gy}"/>`;
+    for (const [v, t] of [[10, '10 mm'], [100, '100 mm'], [1000, '1 m']]) h += L(m, Y(v), W - 20, Y(v), 'gl') + T(m - 6, Y(v) + 4, phone() ? t.replace(' ', '') : t, 'end'); h = h.replace(/^/, '');
+    const ry = Math.min(gy * .4, 40 + rx * .32), cy = gy - 46 - ry; h += `<path class="crown" d="M${mid - 9} ${gy}C${mid - 5} ${gy - 30} ${mid - 6} ${cy} ${mid - 6} ${cy}h12s-1 ${gy - 30 - cy} 9 ${gy - cy}"/><ellipse class="crown" cx="${mid}" cy="${cy}" rx="${rx}" ry="${ry}"/>` + L(m, gy, W - 20, gy, 'ax_');
+    for (const sx of [-3, 1.2, w - 1, 14.5]) { const p = X(sx); if (p > W - 20 || p < m) continue; const under = sx > 0 && sx < w, n = under ? cy - ry * Math.sqrt(Math.max(0, 1 - ((p - mid) / rx) ** 2)) : gy - 26; h += L(p, 14, p, n, 'lm') }
+    h += T(X(-3) + 10, 26, 'Satellites'); h += L(X(w), 40, X(w), y0, 'lk') + `<circle class="pt" cx="${X(w)}" cy="${gy - 60}" r="9"/><rect class="hit" x="${X(w) - 24}" y="30" width="48" height="${gy - 40}" data-h="w"/>`;
+    h += path(F.map(([v]) => [X(v), Y(sat(v, w))]), 'lk'); const C = stop ? F.filter(p => p[0] <= stop[0]) : F; if (stop) h += path(F.filter(p => p[0] >= stop[0]).map(([v, s]) => [X(v), Y(s)]), 'lm'); h += path(C.map(([v, s]) => [X(v), Y(s)]), 'ln_') + L(m, Y(k.s0), W - 20, Y(k.s0), 'lm') + T(W - 22, Y(k.s0) - 6, phone() ? 'Off above 33 mm' : 'Blades off above 33 mm', 'end') + T(X(Math.min(w / 2, 6)), Y(1720) - 8, 'Satellites alone', 'middle', 'k') + T(X(-3.8), Y(8) + 22, 'Own estimate', 'start', 'on');
+    const bx = X(x), bw = Math.max(26, (X(1) - X(0)) * .62); h += L(bx, gy, bx, y0, 'lk') + `<circle class="pt" cx="${bx}" cy="${Y(s)}" r="6"/><path d="M${bx - bw / 2} ${gy - 5}v-${bw * .22}q${bw * .3}-${bw * .2} ${bw * .75}-${bw * .06}q${bw * .25} ${bw * .06} ${bw * .25} ${bw * .28}z" fill="var(--ink)"/><circle cx="${bx - bw * .24}" cy="${gy - bw * .17}" r="${bw * .17}" fill="var(--ink)" stroke="#fff"/><circle cx="${bx + bw * .32}" cy="${gy - bw * .07}" r="${bw * .07}" fill="var(--ink)" stroke="#fff"/><rect class="hit" data-h="x" x="${bx - 24}" y="${gy - 40}" width="48" height="${y0 - gy + 40}"/>`;
+    for (let v = -4; v <= 16; v += phone() ? 5 : 2) h += T(X(v), H - 16, num(v + 4) + (v === -4 ? ' m' : ''), 'middle'); e.innerHTML = h }
+  drag(e, ev => ev.target.dataset.h || null, (ev, t) => { const i = q(t === 'w' ? '#tr-w' : '#tr-x'); i.value = U(at(e, ev)[0]); show() }); q('#tr-x').oninput = q('#tr-w').oninput = show; c.onclick = () => { c.setAttribute('aria-pressed', c.getAttribute('aria-pressed') !== 'true'); show() }; fit(show) }
+
+/* ---- lift: blades stop */
+const spin = brake => { let w = k.rpm * 2 * Math.PI / 60, t = 0; const C = [[0, k.rpm]]; while (w > 0 && t < 60) { w -= (k.tfric + k.kwind * w * w + (brake ? k.ibrake * k.ktb : 0)) / k.J * .002; t += .002; C.push([t, Math.max(w, 0) * 60 / 2 / Math.PI]) } return C }, SP = { true: spin(true), false: spin(false) };
+{ const e = q('#lf'), S = K.ser(q('#lift .ser')); let brake = true, now = null, ang = 0, raf = 0, last = 0;
+  const calc = () => { const v = val('lf-v'), C = SP[brake], ts = k.trip / 1000 / v, tot = ts + k.tdeb + C.at(-1)[0]; return { v, C, ts, d0: ts + k.tdeb, tot, h: v * tot * 1000 } }, rpm = (c, t) => t < c.d0 ? k.rpm : c.C[Math.min(c.C.length - 1, Math.round((t - c.d0) / .002))][1];
+  function show() { const c = calc(), H = 230, W = box(e, H), x0 = 46, X = t => x0 + t / 2.4 * (W - x0 - 10), Y = r => 190 - r / 2400 * 150; outp('lf-v', num(c.v, 2) + ' m/s'); q('#lf-t').textContent = num(c.tot, 2) + ' s'; q('#lf-h').textContent = c.h > 1500 ? 'in your arms' : num(c.h) + ' mm';
+    q('#lf-p').textContent = brake ? `The shell needs ${num(c.ts * 1000)} ms to rise 5 mm. The board waits ${num(k.tdeb * 1000)} ms to be sure. Then the motor turns into a brake at ${num(k.ibrake)} A.` : `Without the brake the disc coasts for ${num(c.C.at(-1)[0])} seconds. The limit we work to is 2 seconds.`;
+    let h = ''; for (const r of [0, 1200, 2400]) h += L(x0, Y(r), W - 10, Y(r), r ? 'gl' : 'ax_') + T(x0 - 6, Y(r) + 4, num(r), 'end'); for (const t of [0, .5, 1, 1.5, 2]) h += T(X(t), 210, num(t, 1) + (t ? '' : ' s'), 'middle'); h += T(0, 18, 'Turns a minute') + L(X(2), 30, X(2), 190, 'lm') + T(X(2) - 6, 172, 'Limit', 'end');
+    h += path([[X(0), Y(k.rpm)], [X(c.d0), Y(k.rpm)], ...c.C.filter((p, i) => i % 10 === 0 && p[0] + c.d0 < 2.4).map(([t, r]) => [X(t + c.d0), Y(r)]), ...(c.tot < 2.4 ? [[X(c.tot), Y(0)]] : [])], 'ln_'); if (now != null && now < 2.4) h += `<circle class="pt" cx="${X(now)}" cy="${Y(rpm(c, now))}" r="6"/>`; e.innerHTML = h }
+  const lab = (r, h) => q('#lf-r').textContent = h == null ? '' : `${num(r)} turns a minute, ${h > 1500 ? 'in your arms' : num(h) + ' mm up'}`;
+  const tick = t => { const d = Math.min(.05, (t - last) / 1000) || 0; last = t; const c = calc(); now += d / 3; const r = rpm(c, now); ang += r / 60 * 360 * d / 55; S.show(Math.floor(ang % 120 / 10)); lab(r, c.v * now * 1000); show(); if (now < c.tot && now < 4) raf = requestAnimationFrame(tick); else { if (now >= c.tot) { now = c.tot; lab(0, c.h) } show(); q('#lf-go').textContent = 'Lift it again' } };
+  const reset = () => { cancelAnimationFrame(raf); now = null; lab(); show() }; q('#lf-go').onclick = () => { cancelAnimationFrame(raf); now = 0; last = performance.now(); if (K.calm) { const c = calc(); now = c.tot; lab(0, c.h); show() } else raf = requestAnimationFrame(tick) };
+  q('#lf-v').oninput = reset; for (const [b, v] of [['#lf-b', true], ['#lf-n', false]]) q(b).onclick = ev => { brake = v; press([q('#lf-b'), q('#lf-n')], ev.currentTarget); reset() }; fit(show) }
+
+/* ---- slope */
+const slope = (p, wet, up) => { const t = Math.atan(p / 100), s = Math.sin(t), c = Math.cos(t), G = k.m * g, d = up ? 1 : -1, Nr = G * (c * k.a + d * s * k.h) / k.L, Nf = G * c - Nr, F = G * s + d * k.crr * Nf, M = Math.max(0, (F + d * k.crr * Nr) * k.R / 2); return { need: Math.max(0, F), has: (wet ? k.muwet : k.mudry) * Nr, T: M, I: M / k.ratio / k.kt * (up ? 1 / k.eta : k.eta) + k.i0 } }, limit = (wet, up) => { let p = 0; while (slope(p, wet, up).need <= slope(p, wet, up).has) p += .1; return p };
+{ const e = q('#sl'); let up = false, wet = true; const rate = () => wet ? 25 : 35;
+  function show() { const p = val('sl-p'), r = slope(p, wet, up), lim = limit(wet, up), ok = r.need <= r.has, u = r.need / r.has; outp('sl-p', p + '%, ' + num(Math.atan(p / 100) * 180 / Math.PI) + '°'); press([q('#sl-u'), q('#sl-d')], q(up ? '#sl-u' : '#sl-d')); press([q('#sl-y'), q('#sl-e')], q(wet ? '#sl-e' : '#sl-y'));
+    set('sl-g', num(u * 100), '%'); set('sl-t', num(r.T, 1), 'N m'); set('sl-i', num(r.I, 1), 'A'); const w = q('#sl-w'); w.textContent = ok ? p > rate() ? 'Holds, but past its rating' : 'Holds' : up ? 'No. The wheels would spin' : 'No. It would slide'; w.classList.toggle('no', !ok);
+    q('#sl-x').textContent = `${up ? 'Uphill' : 'Downhill'} on ${wet ? 'wet' : 'dry'} grass the grip ends at ${num(lim, 0)}%. ${up ? 'The weight leans back onto the driven wheels and helps.' : 'The weight leans forward onto the small front wheels, just when the rear ones have to brake.'} ${wet ? 'With water on its rain sensor the mower turns back at 25%.' : 'The mower turns back at 35%, and at 25% when its rain sensor is wet.'}`;
+    q('#sl-s .hl').style.transform = `rotate(${(up ? -1 : 1) * Math.atan(p / 100) * 180 / Math.PI}deg)`;
+    { const a = q('#sl-a'), W = a.clientWidth, H = a.clientHeight; a.setAttribute('viewBox', `0 0 ${W} ${H}`); const im = q('#sl-s img.lr') && [...qq('#sl-s img')].find(i => i.clientHeight) || a, gy = H - 1, sc = W * .4 / 80, x = W * .5, ar = (y, n, c, t) => { const l = n * sc, d = up ? 1 : -1, s = d; return `<path d="M${x - s * l / 2} ${y}h${s * l}m${-s * 8} -6l${s * 8} 6l${-s * 8} 6" fill="none" stroke="var(--${c})" stroke-width="3"/>` + T(x - (l / 2 + 10), y + 4, t, 'end', c === 'red' ? 'on' : 'k') }; a.innerHTML = L(-W, gy, 2 * W, gy, 'gd') + (phone() ? '' : ar(gy + 26, r.has, 'ink', 'Grip there is') + ar(gy + 52, r.need, 'red', 'Grip needed')) }
+    const H = phone() ? 300 : Math.round(q('#sl-s').clientHeight), W = box(e, H), x0 = 54, X = v => x0 + v / 60 * (W - x0 - 24), y0 = H - 48, Y = v => y0 - v / 80 * (y0 - 56); let h = T(20, 30, 'Force on the grass, N'); for (const v of [0, 20, 40, 60, 80]) h += L(x0, Y(v), W - 24, Y(v), v ? 'gl' : 'ax_') + T(x0 - 8, Y(v) + 4, v, 'end'); for (const v of [0, 15, 30, 45, 60]) h += T(X(v), y0 + 22, v + (v ? '' : '%'), 'middle');
+    const V = [...Array(61).keys()]; h += path(V.map(v => [X(v), Y(slope(v, wet, up).has)]), 'lk') + path(V.map(v => [X(v), Y(slope(v, wet, up).need)]), 'ln_') + L(X(lim), Y(80), X(lim), y0, 'lm') + T(X(lim) + (lim > 45 ? -6 : 6), Y(80) + 12, `Ends at ${num(lim)}%`, lim > 45 ? 'end' : 'start') + T(X(2), Y(slope(0, wet, up).has) - 9, 'Grip there is', 'start', 'k') + T(X(9) + 14, Math.min(Y(slope(9, wet, up).need) + 16, y0 - 7), 'Grip needed', 'start', 'on') + `<circle class="pt" cx="${X(p)}" cy="${Y(r.need)}" r="6"/>`; e.innerHTML = h }
+  q('#sl-p').oninput = show; q('#sl-u').onclick = () => { up = true; show() }; q('#sl-d').onclick = () => { up = false; show() }; q('#sl-y').onclick = () => { wet = false; show() }; q('#sl-e').onclick = () => { wet = true; show() }; fit(show); K.seen(q('#slope'), show, '300px') }
+
+/* ---- hedgehog */
+{ const e = q('#ng'), O = { adult: ['Hedgehog', 130, 230], young: ['Young hedgehog', 60, 110], ball: ['Football', 220, 220], hose: ['Garden hose', 19, 19] }; let o = 'adult', dusk = false; const need = k.v * k.treact + k.v ** 2 / 2 / k.dec + k.nose, see = (h, gr) => Math.max(0, k.fpx * (h - gr) / 1000 / (dusk ? k.npxd : k.npx));
+  function show() { const [n, h, w] = O[o], gr = val('ng-g'), r = see(h, gr), ok = r >= need + k.marg, low = h < 40; outp('ng-g', gr + ' mm'); q('#ng-d').setAttribute('aria-pressed', dusk); press(qq('#ng-o button'), q(`#ng-o [data-k=${o}]`)); if (r) set('ng-r', num(r, 2), 'm'); else set('ng-r', 'Not seen');
+    q('#ng-h').textContent = low ? 'It drives over it' : dusk ? 'Already in the dock' : ok ? 'It steers around it' : 'It may touch it'; q('#ng-p').textContent = low ? 'The hose is 19 mm thick and lies below the blades, which are set to 40 mm here. Do not leave it out when you cut lower than that.' : dusk ? `In this light it could name a ${n.toLowerCase()} only from ${num(r, 2)} m. Hedgehogs are out at night, so mowing ends half an hour before sunset and starts half an hour after sunrise.` : ok ? `It needs ${num((need + k.marg) * 1000)} mm to react and stop with room to spare. It has ${num(r, 2)} m, and goes round.` : `It needs ${num((need + k.marg) * 1000)} mm to stop with room to spare and the grass hides too much. The shell and the skid plate reach it first. We tell owners this: do not let it cut long grass in early summer.`;
+    const H = phone() ? 210 : 250, W = box(e, H), M = phone() ? 2.9 : 4.9, s = (W - 8) / M, gy = H - 64, x0 = .66 * s, X = m => x0 + m * s, mm = v => v / 1000 * s; let t = ''; const cam = [X(0) - mm(40), gy - mm(133)], ox = clamp(Math.max(r, need + k.marg), .35, M - .95), px = X(ox);
+    if (r > 0) t += `<path d="M${cam[0]} ${cam[1]}L${X(Math.min(r, M))} ${gy - mm(Math.max(h, gr) + 30)}V${gy - mm(gr)}Z" fill="var(--wash)"/>`;
+    t += o === 'ball' ? `<circle class="thing${r ? '' : ' no'}" cx="${px + mm(110)}" cy="${gy - mm(110)}" r="${mm(110)}"/>` : o === 'hose' ? `<circle class="thing no" cx="${px}" cy="${gy - mm(9.5)}" r="${Math.max(3, mm(9.5))}"/>` : `<path class="thing${r ? '' : ' no'}" d="M${px} ${gy - mm(h * .16)}q${mm(w * .1)} ${-mm(h * .3)} ${mm(w * .25)} ${-mm(h * .4)}q${mm(w * .15)} ${-mm(h * .44)} ${mm(w * .42)} ${-mm(h * .44)}q${mm(w * .33)} ${mm(h * .1)} ${mm(w * .33)} ${mm(h)}h${-mm(w * .92)}z"/>`;
+    let gp = ''; for (let x = X(0) + 14, i = 0; x < W; x += phone() ? 5 : 7, i++) { const q_ = mm(gr) * (.86 + .14 * Math.abs(Math.sin(i * 2.4))); gp += `M${x} ${gy}q${1 + i % 3} ${-q_ * .6} ${i % 2 ? 4 : -3} ${-q_}` } t += `<path class="grass" d="${gp}"/>` + L(0, gy, W, gy, 'ax_');
+    const look = K.$('#slope .hl img.lr').src.replace('-real', { real: '-real', full: '-full' }[document.documentElement.dataset.look] || '-lines'), IM = D.SIDE; t += `<image href="${look}" x="${X(0) - IM.nose * s / 1000}" y="${gy - IM.wheel * s / 1000}" width="${IM.w * s / 1000}" height="${IM.h * s / 1000}"/>`;
+    const a = X(need + k.marg), y = gy + 22; t += L(X(0), y, a, y, 'lk') + L(X(0), y - 5, X(0), y + 5, 'lk') + L(a, y - 5, a, y + 5, 'lk') + T(X(0), y + 20, `Needs ${num((need + k.marg) * 1000)} mm to stop`, 'start', 'k'); if (r) { const b = X(Math.min(r, M - .05)); t += L(b, gy - mm(300), b, gy, 'ln_') + T(b + (r > M * .55 ? -8 : 8), gy - mm(300) + 10, `Named from ${num(r, 2)} m`, r > M * .55 ? 'end' : 'start', 'on') } e.innerHTML = t }
+  qq('#ng-o button').forEach(b => b.onclick = () => { o = b.dataset.k; show() }); q('#ng-g').oninput = show; q('#ng-d').onclick = () => { dusk = !dusk; show() }; fit(show); new MutationObserver(show).observe(document.documentElement, { attributes: true, attributeFilter: ['data-look'] }) }
+</script>
+</body>
+</html>

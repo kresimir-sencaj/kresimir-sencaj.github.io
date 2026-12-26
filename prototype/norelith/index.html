@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex, nofollow, noarchive, noimageindex">
+<title>Norelith website prototype</title>
+<meta name="description" content="Norelith website walkthrough">
+<link rel="icon" href="../../favicon.ico">
+<script>if (/[?&]embed\b/.test(location.search)) document.documentElement.className = 'embed';</script>
+<style>
+  @font-face { font-family: 'SF Pro Display'; font-weight: 400; font-display: swap; src: url(../../fonts/SFProDisplay-Regular.75a6f5d.woff2) format('woff2'); }
+  @font-face { font-family: 'SF Pro Display'; font-weight: 500; font-display: swap; src: url(../../fonts/SFProDisplay-Medium.48749ab.woff2) format('woff2'); }
+  :root { --ar: 1440 / 810; --ink: #111; --muted: #6b6b6b; --accent: #5b2a86; --bg: #e9e8e5; --panel: #fff; --app: #f4f3f7; --u: 0.5px; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; }
+  body { background: var(--bg); color: var(--ink); font: 400 15px/1.3 'SF Pro Display', system-ui, -apple-system, 'Segoe UI', sans-serif; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; padding: 16px; }
+
+  /* the stage is one 1920 x 1080 viewport of the app; taller screens (the dashboard) scroll inside it.
+     --u is one screen pixel in CSS pixels */
+  .stage { position: relative; width: min(100%, calc((100vh - 96px) * var(--ar))); aspect-ratio: var(--ar); border-radius: 0; overflow: hidden; background: var(--app); box-shadow: 0 20px 60px rgba(0, 0, 0, .14), 0 0 0 1px rgba(0, 0, 0, .06); user-select: none; -webkit-tap-highlight-color: transparent; }
+  .scroller { position: absolute; left: 0; top: 0; width: 100%; will-change: transform; transition: transform .45s cubic-bezier(.4, 0, .2, 1); }
+  .screen { position: absolute; left: 0; top: 0; width: 100%; visibility: hidden; pointer-events: none; }
+  .screen.on { visibility: visible; }
+  .layer { position: absolute; left: 0; top: 0; width: 100%; height: 0; overflow: visible; pointer-events: none; }
+
+  /* sprites: a piece of a screen shown at its own place (or moved) */
+  .spr { position: absolute; background-repeat: no-repeat; will-change: transform, opacity; }
+  .fill { position: absolute; }
+
+  /* hover targets: a sprite of the element itself, so at rest nothing changes */
+  .tg { position: absolute; appearance: none; border: 0; padding: 0; background-color: transparent; background-repeat: no-repeat; pointer-events: auto; cursor: pointer; transition: transform .16s ease; }
+  .tg::after { content: ''; position: absolute; inset: 0; border-radius: inherit; background: transparent; transition: background-color .16s ease; pointer-events: none; }
+  .tg.btn.hover::after, .tg.icon.hover::after { background: rgba(40, 10, 70, .07); }
+  .tg.row.hover::after { background: rgba(91, 42, 134, .05); }
+  .tg.pri.hover::after { background: rgba(255, 255, 255, .16); }
+  .tg.link.hover { transform: translateX(calc(var(--u) * 2)); }
+  .tg.bg { cursor: default; }
+  .tg.press { transform: scale(.965); transition-duration: .08s; }
+  .tg.row.press, .tg.bg.press { transform: none; }
+  .tg:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .tg.hint { animation: hint .9s ease; }
+  @keyframes hint { 0%, 100% { box-shadow: none; } 30% { box-shadow: 0 0 0 calc(var(--u) * 4) rgba(91, 42, 134, .5); } }
+
+  /* the demo cursor and its click ripple (in stage space, not scrolled) */
+  .cursor { position: absolute; left: 0; top: 0; width: calc(var(--u) * 40); pointer-events: none; z-index: 5; opacity: 0; transition: opacity .3s; filter: drop-shadow(0 2px 3px rgba(0, 0, 0, .35)); will-change: transform; }
+  .cursor.on { opacity: 1; }
+  .cursor svg { display: block; width: 100%; height: auto; transition: transform .1s ease; transform-origin: 10% 10%; }
+  .cursor.down svg { transform: scale(.82); }
+  .ripple { position: absolute; width: calc(var(--u) * 70); height: calc(var(--u) * 70); margin: calc(var(--u) * -35) 0 0 calc(var(--u) * -35); border-radius: 50%; background: rgba(91, 42, 134, .3); pointer-events: none; z-index: 4; animation: ripple .5s ease-out forwards; }
+  @keyframes ripple { from { transform: scale(.2); opacity: 1; } to { transform: scale(1.5); opacity: 0; } }
+
+  .loading { position: absolute; inset: 0; display: grid; place-items: center; color: var(--muted); font-size: 14px; background: var(--app); transition: opacity .3s; pointer-events: none; z-index: 6; }
+  .loading.done { opacity: 0; }
+
+  /* controls */
+  .bar { display: flex; align-items: center; gap: 14px; width: min(100%, calc((100vh - 96px) * var(--ar))); min-height: 44px; }
+  .btn-ui { display: inline-flex; align-items: center; gap: 8px; height: 40px; padding: 0 16px; border: 0; border-radius: 999px; background: var(--panel); color: var(--ink); font: inherit; font-weight: 500; cursor: pointer; box-shadow: 0 1px 2px rgba(0, 0, 0, .08); }
+  .btn-ui:hover { background: #f6f6f6; }
+  .btn-ui:focus-visible, .dot:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .btn-ui svg { width: 14px; height: 14px; }
+  .btn-ui--icon { width: 40px; padding: 0; justify-content: center; }
+  .caption { flex: 1; min-width: 0; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .caption b { color: var(--ink); font-weight: 500; }
+  .dots { display: flex; gap: 6px; }
+  .dot { width: 8px; height: 8px; padding: 0; border: 0; border-radius: 50%; background: rgba(0, 0, 0, .18); cursor: pointer; }
+  .dot.on { background: var(--accent); }
+  @media (max-width: 700px) { .dots { display: none; } .bar { gap: 8px; } .btn-ui--label span { display: none; } }
+
+  /* ?embed: inside a case study (iframe height = width * 9 / 16 + 58 px): no page background, full width */
+  html.embed body { background: transparent; padding: 0; justify-content: flex-start; }
+  html.embed .stage, html.embed .bar { width: 100%; }
+  html.embed .stage { box-shadow: 0 0 0 1px rgba(0, 0, 0, .06); }
+  html.embed .bar { min-height: 44px; height: 44px; }
+  .scroller { transition-duration: 1.4s; transition-timing-function: cubic-bezier(.45, 0, .2, 1); }
+  #targets .tg { pointer-events: none; cursor: default; }
+  .stage { cursor: default; }
+</style>
+<!--nocursor--><script>if (/[?&]nocursor\b/.test(location.search)) document.documentElement.classList.add('nocursor');</script><style>.nocursor .cursor { display: none !important; }</style></head>
+<body>
+  <div class="stage" id="stage" aria-label="Norelith website prototype" role="region">
+    <iframe id="site" title="Norelith interactive website" width="1440" height="810" style="position:absolute;inset:0;border:0;transform-origin:0 0;background:white;max-width:none"></iframe>
+    <div class="cursor" id="cursor" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 2.5l15.5 10.2-6.9 1.3 4 7.6-3.1 1.6-4-7.6L4.6 20.3z" fill="#111" stroke="#fff" stroke-width="1.4" stroke-linejoin="round"/></svg></div>
+    <div class="loading" id="loading">Loading prototype</div>
+  </div>
+  <div class="bar">
+    <button class="btn-ui btn-ui--label" id="play" type="button"></button>
+    <button class="btn-ui btn-ui--icon" id="restart" type="button" aria-label="Start over"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M2.5 8a5.5 5.5 0 1 0 1.7-4"/><path d="M2.5 2v3.5H6"/></svg></button>
+    <div class="caption" id="caption" aria-live="polite"></div>
+    <div class="dots" id="dots"></div>
+  </div>
+
+<script>
+(function () {
+  'use strict';
+  function setPlayLabel() {
+    playBtn.innerHTML = playing
+      ? '<svg viewBox="0 0 16 16" fill="currentColor"><rect x="3" y="2" width="3.5" height="12" rx="1"/><rect x="9.5" y="2" width="3.5" height="12" rx="1"/></svg><span>Pause demo</span>'
+      : '<svg viewBox="0 0 16 16" fill="currentColor"><path d="M4 2.2v11.6c0 .6.7 1 1.2.7l9-5.8c.5-.3.5-1 0-1.3l-9-5.9C4.7 1.2 4 1.6 4 2.2z"/></svg><span>Play demo</span>';
+    playBtn.setAttribute('aria-pressed', playing ? 'true' : 'false');
+  }
+const stage=document.querySelector('#stage'),frame=document.querySelector('#site'),playBtn=document.querySelector('#play'),caption=document.querySelector('#caption'),dots=document.querySelector('#dots');
+const sims=[['lawn','Plan a lawn'],['lift','Blade stop'],['slope','Slope and grip'],['trees','Under the trees'],['night','Obstacle detection']];
+const doc=()=>frame.contentDocument,find=s=>doc().querySelector(s);
+let playing=!matchMedia('(prefers-reduced-motion: reduce)').matches,visible=false,index=0,elapsed=0,done=false,ready=false;
+const resize=()=>{frame.style.transform='scale('+stage.clientWidth/1440+')'};
+new ResizeObserver(resize).observe(stage);resize();
+new IntersectionObserver(es=>visible=es[0].intersectionRatio>.25,{threshold:[0,.25,.5]}).observe(stage);
+function state(on){playing=on;setPlayLabel()}
+function fit(){
+ const el=find('#'+sims[index][0]);
+ const k=Math.min(1,790/el.offsetHeight);
+ el.style.transform='translate(-50%,-50%) scale('+k+')'
+}
+function select(i){
+ index=i;elapsed=0;done=false;
+ caption.textContent=(i+1)+' / '+sims.length+' · '+sims[i][1];
+ [...dots.children].forEach((b,j)=>{b.classList.toggle('on',j===i);b.setAttribute('aria-current',j===i?'step':'false')});
+ if(!ready)return;
+ sims.forEach(([id],j)=>find('#'+id).classList.toggle('active-sim',j===i));
+ find(".active-sim input[type=range]")?.dispatchEvent(new Event("input",{bubbles:true}));fit();
+}
+sims.forEach(([id,title],i)=>{const b=document.createElement('button');b.className='dot';b.title=title;b.setAttribute('aria-label',title);b.onclick=()=>{state(false);select(i)};dots.append(b)});
+function change(n){state(false);select((index+n+sims.length)%sims.length)}
+for(const [n,symbol,name] of [[-1,'‹','Previous simulation'],[1,'›','Next simulation']]){
+ const b=document.createElement('button');b.type='button';b.className='btn-ui btn-ui--icon';b.textContent=symbol;b.setAttribute('aria-label',name);b.style.fontSize='24px';b.onclick=()=>change(n);
+ if(n<0)dots.before(b);else dots.after(b)
+}
+const lengths=[13000,7500,7400,7600,7600];
+function tick(ms){
+ const prev=elapsed;elapsed+=ms;
+ const click=(at,s)=>{if(prev<at&&elapsed>=at)find(s).click()};
+ function slide(s,a,b){
+  const u=Math.min(1,elapsed/lengths[index]);
+  const e=find(s);e.value=a+(b-a)*Math.sin(Math.PI*u)**2;e.dispatchEvent(new Event('input',{bubbles:true}))
+ }
+ if(index===0){click(850,'#lw-bed');click(2050,'#lw-best');click(3050,'#lw-go')}
+ if(index===1){click(700,'#lf-b');click(1100,'#lf-go');click(3950,'#lf-n');click(4460,'#lf-go')}
+ if(index===2){slide('#sl-p',20,56);click(1600,'#sl-e');click(5000,'#sl-y')}
+ if(index===3)slide('#tr-x',-3,15);
+ if(index===4){click(1150,'#ng-o [data-k="young"]');click(2800,'#ng-d');click(5050,'#ng-o [data-k="ball"]')}
+ if(elapsed>=lengths[index]){if(index===sims.length-1){done=true;state(false)}else select(index+1)}
+}
+let last=0;
+function loop(t){if(ready&&visible&&playing&&!document.hidden)tick(Math.min(75,t-last));last=t;requestAnimationFrame(loop)}
+function reset(){ready=false;state(true);select(0);frame.contentWindow.location.replace('live/c15/sim.html?look=real&review=off')}
+playBtn.onclick=()=>done?reset():state(!playing);
+document.querySelector('#restart').onclick=reset;
+function key(e){if(e.key==='ArrowRight'||e.key==='ArrowLeft'){if(e.target.matches('input'))return;e.preventDefault();change(e.key==='ArrowRight'?1:-1)}}
+document.addEventListener('keydown',key);
+frame.onload=()=>{
+ if(!find('#lawn'))return;
+ const w=frame.contentWindow;
+ w.addEventListener('pointerdown',()=>state(false),true);
+ w.addEventListener('keydown',key);
+ for(const [id] of sims)new w.ResizeObserver(()=>fit()).observe(find('#'+id));
+ ready=true;select(index);doc().fonts.ready.then(fit);
+ document.querySelector('#loading').classList.add('done')
+};
+state(playing);select(0);requestAnimationFrame(loop);frame.src='live/c15/sim.html?look=real&review=off';
+
+
+ })();</script></body></html>

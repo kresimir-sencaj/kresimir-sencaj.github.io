@@ -1,0 +1,149 @@
+/* Controls for everything that moves: heroes, charts, the handoffs and the Case 09 demo. Sizes are in design px. */
+.h3{touch-action:pan-y;cursor:grab;-webkit-user-select:none;user-select:none}.h3.grab{cursor:grabbing}.h3.zd{touch-action:none}.h3.zd .pl{background:#fff;box-shadow:0 0 0 8px #fff}
+.h3 .gl{position:absolute;inset:0;opacity:0;transition:opacity .45s}.h3.live .gl{opacity:1}
+.h3 .gl canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.h3 .st{transition:opacity .45s;-webkit-user-drag:none;pointer-events:none}.h3.live .st{opacity:0}
+.hc,.cx{--i:var(--th-ink,#0a0a0a);font:500 12px/16px "Saans Mono-TRIAL",ui-monospace,monospace;letter-spacing:.04em;color:var(--i)}
+.hc{position:absolute;right:16px;bottom:12px;z-index:4;display:flex;align-items:center;gap:12px;opacity:0;transition:opacity .3s;cursor:default;color:var(--th-ink2,#555);font-weight:400}
+.h3.live .hc{opacity:1}.h3:not(.live) .hc{pointer-events:none}
+.hc button,.cx button{flex:none;width:36px;height:36px;display:grid;place-items:center;border:1px solid #e0e0e0;background:#fff;color:var(--th-ink,#0a0a0a);padding:0;cursor:pointer;transition:border-color .15s}
+.hc button:hover,.cx button:hover{border-color:var(--th-ink,#0a0a0a)}
+.hc button:focus-visible,.cx button:focus-visible,.chs button:focus-visible,.rl:focus-visible,.cs:focus-visible,.hc input:focus-visible{outline:2px solid var(--th-accent,#1740D8);outline-offset:2px}
+.hc output{white-space:nowrap;min-width:176px;color:var(--th-ink,#0a0a0a)}.hc .tr{position:relative;width:260px;height:36px}
+.hc .tr button{position:absolute;top:0;width:24px;height:36px;margin-left:-12px;border:0;background:none;z-index:1}.hc .tr button::before{content:"";position:absolute;left:8px;top:14px;width:8px;height:8px;border-radius:50%;background:#fff;box-shadow:inset 0 0 0 1.5px var(--th-mute,#9a9a9a);transition:transform .15s,box-shadow .15s}
+.hc .tr button.done::before{background:var(--th-accent,#1740D8);box-shadow:none}.hc .tr button:hover::before{transform:scale(1.5);box-shadow:inset 0 0 0 1.5px var(--th-ink,#0a0a0a)}.hc .tr button.done:hover::before{box-shadow:none}
+.hc .rot svg{display:block}.h3.live .hc:not(.used) .rot svg{animation:rot 2.6s ease-in-out 1.5s 3}@keyframes rot{25%{transform:rotate(-14deg)}75%{transform:rotate(14deg)}}
+.hc input{-webkit-appearance:none;appearance:none;width:100%;height:36px;margin:0;display:block;background:linear-gradient(var(--th-accent,#1740D8),var(--th-accent,#1740D8)) 0 50%/var(--v,0%) 2px no-repeat,linear-gradient(#d4d4d4,#d4d4d4) 0 50%/100% 2px no-repeat;cursor:ew-resize}
+.hc input::-webkit-slider-thumb{-webkit-appearance:none;width:12px;height:12px;border-radius:50%;background:var(--th-accent,#1740D8);border:0}.hc input::-moz-range-thumb{width:12px;height:12px;border-radius:50%;background:var(--th-accent,#1740D8);border:0}
+
+.m .hc{left:0;right:0;bottom:0;height:44px;gap:8px}.m .hc button{width:44px;height:44px;margin-left:-14px;border-color:transparent;background:none}.m .hc .tr{flex:1;width:auto;height:44px}.m .hc input,.m .hc .tr button{height:44px}.m .hc .tr button::before{top:18px}.m .hc .rot{margin:0 -10px 0 -6px}.m .hc output{min-width:126px;font-size:11px;white-space:normal;line-height:14px}
+
+/* chart readout */
+.cx{position:absolute;z-index:4;display:flex;align-items:center;gap:12px;flex-direction:row-reverse;white-space:pre}
+.cx output{font-variant-numeric:tabular-nums}
+.cx.ph{flex-direction:row;height:52px;padding-top:8px}
+.cx.ph button{width:44px;height:44px;border-color:transparent;background:none;margin-left:-14px}.cx.ph{gap:2px;font-size:11px;letter-spacing:.02em}
+.cx em{margin-left:auto;font-style:normal;font-weight:400;color:var(--th-ink2,#555);transition:opacity .3s}.cx.used em{opacity:0}.cx em span{display:inline-block;animation:nud 1.4s ease-in-out infinite}
+@keyframes nud{50%{transform:translateX(5px)}}
+.cx i{position:absolute;left:0;right:0;top:0;height:2px;background:linear-gradient(var(--th-accent,#1740D8),var(--th-accent,#1740D8)) 0 0/calc(var(--k,0)*100%) 100% no-repeat #d8d8d8}
+.cr-hit{position:absolute;z-index:3;margin:0;opacity:0;cursor:crosshair;touch-action:pan-y;-webkit-appearance:none;appearance:none}
+.cr-hit:focus-visible{opacity:1;background:none;outline:2px solid var(--th-accent,#1740D8)}.cr-hit::-webkit-slider-thumb{-webkit-appearance:none;width:1px;height:1px}
+.hd{pointer-events:none}
+/* the phone's full-width chart runs off both edges of the screen */
+.cs{position:absolute;left:0;width:390px;z-index:2;overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.cs::-webkit-scrollbar{display:none}
+.cs>svg{display:block;margin:0 20px;pointer-events:none;max-width:none}.cs::after{content:none}
+.cs{display:flex}.cs>svg{flex:none}.cs::after{content:"";flex:none;width:1px}
+
+/* the label that rides with the head while you point at a chart */
+.tag{position:absolute;left:0;top:0;z-index:4;pointer-events:none;opacity:0;transition:opacity .15s}.tag.on{opacity:1}
+.tag b{position:absolute;left:16px;top:-16px;padding:7px 10px;background:var(--th-ink,#0a0a0a);color:#fff;font:500 13px/17px "Saans Mono-TRIAL",ui-monospace,monospace;white-space:pre}.tag.lf b{left:auto;right:16px}.tag.bad b{background:var(--th-accent,#1740D8)}
+
+/* choices */
+.chs{position:absolute;z-index:4;display:flex;gap:8px;overflow-x:auto;scrollbar-width:none}.chs::-webkit-scrollbar{display:none}
+.chs button{flex:none;height:36px;padding:0 14px;border:1px solid #d4d4d4;background:#fff;color:var(--th-ink,#0a0a0a);font:400 14px/1 "Saans-TRIAL",system-ui,sans-serif;cursor:pointer;transition:border-color .15s,background .15s,color .15s}
+.chs button:hover{border-color:var(--th-ink,#0a0a0a)}.chs button[aria-pressed=true]{background:#fff;border-color:var(--th-accent,#1740D8);color:var(--th-accent,#1740D8);box-shadow:inset 0 0 0 1px var(--th-accent,#1740D8)}
+.m .chs button{height:44px;font-size:15px}
+.rl{position:absolute;z-index:3;border:0;padding:0;background:none;cursor:pointer}
+
+/* heat probe */
+.hp{position:absolute;z-index:3;cursor:crosshair;touch-action:pan-y}
+.probe{position:absolute;left:0;top:0;pointer-events:none}.probe s{position:absolute;left:-11px;top:-11px;width:22px;height:22px;border:2px solid #fff;border-radius:50%;box-shadow:0 0 0 1px var(--th-ink,#0a0a0a)}
+.probe b{position:absolute;left:20px;top:-18px;padding:7px 10px;background:var(--th-ink,#0a0a0a);color:#fff;font:500 18px/22px "Saans Mono-TRIAL",ui-monospace,monospace;white-space:nowrap}.probe small{display:block;font-size:11px;line-height:14px;font-weight:400}
+.leg{position:absolute;z-index:3;height:7px;pointer-events:none}.leg i{position:absolute;left:0;top:-5px;width:17px;height:17px;margin-left:-8.5px;border:2px solid var(--th-ink,#0a0a0a);border-radius:50%;background:#fff}
+.leg.ph{background:linear-gradient(90deg,#494ea1,#76a5cd,#c4e5f0,#fefec5,#fdc681,#ec6b50,#af1e40)}.leg em{position:absolute;top:-24px;left:0;font:400 12px/16px "Saans Mono-TRIAL",monospace;color:var(--th-ink2,#555)}.leg em+em{left:auto;right:0}.probe.lf b{left:auto;right:20px}
+.tip{position:absolute;z-index:2;font:400 14px/20px "Saans-TRIAL",system-ui,sans-serif;color:var(--th-ink2,#555)}
+
+/* handoffs */
+.ho{position:absolute;z-index:3;left:0;right:0;top:0;bottom:0;pointer-events:none}.ho .chs,.ho .cx{pointer-events:auto}
+.ho p{margin:0;font:400 20px/26px "Saans-TRIAL",system-ui,sans-serif;letter-spacing:-.01em;color:var(--th-ink,#0a0a0a)}
+.ho small{display:block;margin-bottom:6px;font:400 12px/16px "Saans-TRIAL",system-ui,sans-serif;letter-spacing:0;color:var(--th-ink2,#555)}
+.ho>p{position:absolute;width:300px}.ho>p.l{left:80px;top:596px}.ho>p.r{left:841px;top:622px;width:640px}
+.ho.m{left:20px;right:20px;bottom:auto}
+.ho .two{display:grid;grid-template-columns:1fr 1fr;border:1px solid #e0e0e0;background:#fff}
+.ho .side{position:relative;padding:16px;height:344px}.ho .side+.side{border-left:1px solid #e0e0e0}
+.ho .side>span{display:block;font:500 16px/22px "Saans-TRIAL",system-ui,sans-serif}.ho .side>b{display:block;font:400 14px/20px "Saans-TRIAL",system-ui,sans-serif;color:var(--th-ink2,#555)}.ho .side.r>b{color:var(--th-accent,#1740D8)}
+.ho ol{list-style:none;margin:16px 0 0;padding:0}.ho li{position:relative;height:42px;padding-left:24px;display:flex;align-items:center;font:400 14px/18px "Saans-TRIAL",system-ui,sans-serif;color:#767676;transition:color .2s}
+.ho li::before{content:"";position:absolute;left:0;top:50%;width:11px;height:11px;margin-top:-5.5px;border-radius:50%;background:#fff;box-shadow:inset 0 0 0 1px var(--th-mute,#9a9a9a);z-index:1}.ho li:not(:first-child)::after{content:"";position:absolute;left:5px;bottom:50%;height:42px;width:1px;background:#d4d4d4}
+.ho li.on,.ho li:first-child{color:var(--th-ink,#0a0a0a)}.ho li:first-child::before{box-shadow:inset 0 0 0 2px var(--th-accent,#1740D8)}.ho .r li.on::before{background:var(--th-accent,#1740D8);box-shadow:none}.ho .r li.on{color:var(--th-accent,#1740D8)}
+.ho .dot{position:absolute;left:16px;top:-5.5px;width:11px;height:11px;border-radius:50%;background:var(--th-accent,#1740D8);z-index:2}
+.ho .say{display:grid;grid-template-columns:1fr 1fr;border:1px solid #e0e0e0;border-top:0;background:#fff;height:132px}.ho .say p{padding:14px 16px;font-size:16px;line-height:21px}.ho .say p+p{border-left:1px solid #e0e0e0}
+
+/* Explore: the line under the label draws from left to right */
+.card .x{position:relative;border:0!important}.card .x::after{content:"";position:absolute;left:0;right:0;bottom:0;height:1px;background:var(--th-accent,#1740D8);transform:scaleX(0);transform-origin:right;transition:transform .35s cubic-bezier(.4,0,.2,1)}
+.card:hover .x::after,.card:focus-visible .x::after{transform:none;transform-origin:left}
+.card .x span{transition:transform .35s cubic-bezier(.4,0,.2,1)}.card:hover .x span{transform:translateX(4px)}
+@media (prefers-reduced-motion:reduce){.card .x::after,.card .x span,.h3 .gl{transition:none}.cx em span{animation:none}}
+
+/* Projects: the picture plays in place. White in the Case 04 render multiplies away into the grey frame. */
+.pic .h3 .gl{z-index:0}.pic .ry .gl{left:var(--gx);top:var(--gy);width:var(--gw);height:var(--gh);right:auto;bottom:auto;mix-blend-mode:multiply}
+.pic .art.live .st{opacity:0}
+.pv{position:absolute;right:0;bottom:0;z-index:3;width:56px;height:56px;display:grid;place-items:center;background:#fff!important;color:var(--th-ink,#0a0a0a);transition:color .15s}
+.pv:hover{color:var(--th-accent,#1740D8)}.pv:focus-visible{outline:2px solid var(--th-accent,#1740D8);outline-offset:2px}.pv svg{width:16px;height:16px}
+.art.busy+.pv svg{opacity:.25}.art.busy+.pv::after{content:"";position:absolute;width:22px;height:22px;border:2px solid #e0e0e0;border-top-color:var(--th-accent,#1740D8);border-radius:50%;animation:pvs .8s linear infinite}@keyframes pvs{to{transform:rotate(1turn)}}
+.mini{position:absolute;width:1048px;height:670px;transform-origin:0 0;pointer-events:none}.mini .d9{inset:0}
+@media (max-width:1023px){.pv{width:48px;height:48px}}
+
+/* callouts and the live reading over the models */
+.co{position:absolute;inset:0;z-index:3;pointer-events:none;font:400 13px/18px "Saans-TRIAL",system-ui,sans-serif;color:var(--th-ink2,#555)}
+.co>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}.co path{fill:none;stroke:var(--th-ink,#0a0a0a)}.co path.w{stroke:#fff;stroke-width:3.5;opacity:.85}.co circle{fill:#fff;stroke:var(--th-ink,#0a0a0a);stroke-width:1.5}
+.co>div{position:absolute;white-space:nowrap}.co>div.r{text-align:right}.co>div>b{display:block;font:500 16px/22px "Saans-TRIAL",system-ui,sans-serif;color:var(--th-ink,#0a0a0a)}.co>div>span{display:block}
+.co>div,.co g{opacity:0;transition:opacity .3s}.co.on>div:not(.hud),.co.on g{opacity:1}
+.co .hud{right:24px;top:40px;width:264px;padding:14px 16px 12px;background:#fff;border:1px solid var(--th-ink,#0a0a0a)}.co .hud.on{opacity:1}
+.hud small{display:block;font:400 13px/18px "Saans-TRIAL",system-ui,sans-serif}.co .hud b{display:inline;font:400 44px/52px "Saans-TRIAL",system-ui,sans-serif;letter-spacing:-.02em;font-variant-numeric:tabular-nums;color:var(--th-accent,#1740D8)}.hud i{font-style:normal;margin-left:6px;font-size:16px;color:var(--th-ink,#0a0a0a)}
+.hud svg{display:block;width:232px;height:44px;margin:2px 0 8px;border-bottom:1px solid #e0e0e0}.co .hud svg path{stroke:var(--th-accent,#1740D8);stroke-width:1.5}
+.hud dl{margin:0;display:grid;grid-template-columns:1fr auto;row-gap:2px}.hud dd{margin:0;color:var(--th-ink,#0a0a0a);font-variant-numeric:tabular-nums}
+.co.ph{font-size:12px;line-height:15px}.co.ph>div>b{font-size:14px;line-height:18px}.co.ph .hud{left:0;top:0;right:auto;width:auto;padding:0;border:0;background:none;display:flex;align-items:baseline;gap:4px}.co.ph .hud b{font-size:24px;line-height:26px}.co.ph .hud i{margin:0;font-size:13px}.co.ph .hud span{margin-left:8px}
+@media (prefers-reduced-motion:reduce){.hc .rot svg{animation:none!important}}
+
+/* energy budget */
+.use{position:absolute;z-index:3;pointer-events:none;font:400 15px/21px "Saans-TRIAL",system-ui,sans-serif;color:var(--th-ink2,#555)}.use b{display:block;margin-bottom:4px;font:400 44px/50px "Saans-TRIAL",system-ui,sans-serif;letter-spacing:-.02em;color:var(--th-accent,#1740D8)}.use b i{font-style:normal;font-size:18px;letter-spacing:0;color:var(--th-ink,#0a0a0a)}.use span{display:block}.use strong{font-weight:500;color:var(--th-ink,#0a0a0a)}
+.use.ph{font-size:13px;line-height:17px}.use.ph b{font-size:28px;line-height:32px;margin:0}
+
+/* related: the cards of the Projects page */
+.rel{position:absolute;left:48px;width:1504px;display:grid;grid-template-columns:repeat(3,1fr);gap:24px;z-index:2}.rel .pic{position:relative}
+.rel .art{display:block;position:relative;height:320px;background:#f2f2f2;overflow:hidden;transition:background .4s}.rel .art>img{position:absolute;inset:24px;width:calc(100% - 48px);height:calc(100% - 48px);object-fit:contain;transition:transform .6s cubic-bezier(.2,.7,.2,1)}
+.rel .cap{display:grid;grid-template-columns:1fr auto;gap:12px 32px;align-items:end;padding-top:24px}.rel .cap .mono{grid-column:1/-1}.rel .cap .mono b{font-weight:400;color:var(--th-ink,#0a0a0a)}.rel h3{margin:0;font:400 28px/34px "Saans-TRIAL",system-ui,sans-serif;letter-spacing:-.01em}.rel .go{font:400 28px/34px "Saans-TRIAL",system-ui,sans-serif;transition:transform .3s,color .3s}
+.rel .pc:hover .art{background:#ebebeb}.rel .pc:hover .art:not(.h3)>img{transform:scale(1.03)}.rel .pc:hover .go{color:var(--th-accent,#1740D8);transform:translateX(6px)}.rel .cap:focus-visible{outline:2px solid var(--th-accent,#1740D8);outline-offset:4px}
+.rel .pv{border:0;padding:0;cursor:pointer}
+.rel.ph{left:20px;width:350px;display:block}.rel.ph .pc+.pc{margin-top:40px}.rel.ph .art{height:240px}.rel.ph .art>img{inset:14px;width:calc(100% - 28px);height:calc(100% - 28px)}.rel.ph .cap{padding-top:16px}.rel.ph h3,.rel.ph .go{font-size:22px;line-height:28px}.rel.ph .pv{width:48px;height:48px}
+/* ---- one player for every main animation (player.js): button, step in words, steps as dots */
+.pl{display:flex;align-items:center;gap:12px;font:500 12px/16px "Saans Mono-TRIAL",ui-monospace,monospace;letter-spacing:.04em;text-transform:uppercase;color:var(--th-ink,#0a0a0a);cursor:default}
+.h3 .pl{position:absolute;left:24px;right:24px;bottom:16px;z-index:4;opacity:0;transition:opacity .3s}.h3.live .pl{opacity:1}.h3:not(.live) .pl{pointer-events:none}
+.pl .pp{flex:none;width:36px;height:36px;display:grid;place-items:center;padding:0;border:1px solid #e0e0e0;background:#fff;color:var(--th-ink,#0a0a0a);cursor:pointer;transition:border-color .15s}
+.pl .pp:hover{border-color:var(--th-ink,#0a0a0a)}
+.pl p{margin:0;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.pl p b{font-weight:500;color:var(--th-ink,#0a0a0a);margin-right:8px;font-variant-numeric:tabular-nums}
+.pl .ds{flex:none;display:flex;margin-left:auto}.pl.one .ds{display:none}
+.pl .ds button{width:18px;height:32px;padding:0;border:0;background:none;display:grid;place-items:center;cursor:pointer}
+.pl .ds button::before{content:"";width:7px;height:7px;border-radius:50%;background:#d6d6d6;transition:background .2s,transform .2s}
+.pl .ds .was::before{background:var(--th-mute,#9a9a9a)}.pl .ds .on::before{background:var(--th-accent,#1740D8);transform:scale(1.35)}.pl .ds button:hover::before{background:var(--th-ink,#0a0a0a)}
+.pl .zm{flex:none;display:flex;gap:4px}.pl .zm .pp:disabled{color:#c8c8c8;border-color:#eee;cursor:default}
+.pl button:focus-visible{outline:2px solid var(--th-accent,#1740D8);outline-offset:2px}
+.m .h3 .pl{left:0;right:0;bottom:0;gap:10px;font-size:14px}.m .pl .pp{width:44px;height:44px;margin-left:-4px}.m .pl .ds button{width:13px}.m .pl .zm{display:none}
+/* the hover callout: the part and its words in the accent */
+.co>div>b{color:var(--th-accent,#1740D8)!important}.co g path:not(.w){stroke:var(--th-accent,#1740D8)}.co g circle{stroke:var(--th-accent,#1740D8);fill:#fff}
+.co>div{transition:opacity .2s}.co.on>div:not(.hud){opacity:1}
+.co.ph>div:not(.hud){right:0;white-space:normal}
+
+/* the hand-off row and the readings you get by resting on a step: same buttons as every other control */
+.hrow{position:absolute;z-index:4;display:flex;align-items:center;gap:16px}.hrow .cx,.hrow .chs{position:static}.hrow .cx{flex-direction:row;min-width:236px}
+.hrow>span{display:flex;align-items:center;height:36px;padding-left:24px;border-left:1px solid #e0e0e0;font:500 12px/16px "Saans Mono-TRIAL",ui-monospace,monospace;letter-spacing:.04em;text-transform:uppercase;color:var(--th-mute,#9a9a9a);white-space:nowrap}
+.ho .hb{position:absolute;z-index:5;padding:0;border:0;background:none;cursor:pointer;pointer-events:auto}.ho .hb:focus-visible{outline:2px solid var(--th-accent,#1740D8);outline-offset:2px}
+.htip{position:absolute;z-index:6;width:280px;padding:12px 14px;background:#fff;border:1px solid #e0e0e0;opacity:0;transform:translateY(4px);transition:opacity .15s,transform .15s;pointer-events:none}.htip.on{opacity:1;transform:none}
+.htip b{display:block;margin-bottom:4px;font:500 16px/22px "Saans-TRIAL",system-ui,sans-serif;color:var(--th-accent,#1740D8)}.htip span{display:block;font:400 14px/20px "Saans-TRIAL",system-ui,sans-serif;color:var(--th-ink2,#555)}
+/* Questions: an accordion over the drawn section (hover.js faq) */
+.fq{position:absolute;z-index:2;display:flex;justify-content:space-between;align-items:flex-start;font-family:"Saans-TRIAL",sans-serif}
+.fq.m{flex-direction:column}
+.fq .it{border-top:1px solid #e0e0e0}
+.fq button{all:unset;box-sizing:border-box;display:flex;justify-content:space-between;align-items:center;gap:16px;width:100%;padding:24px 0;cursor:pointer;font-size:20px;font-weight:500;letter-spacing:-.005em;color:var(--th-ink,#0a0a0a)}
+.fq.m button{font-size:18px;padding:20px 0}
+.fq button:focus-visible{outline:2px solid var(--th-accent,#1740D8);outline-offset:4px}
+.fq i{position:relative;flex:none;width:12px;height:12px}
+.fq i::before,.fq i::after{content:"";position:absolute;left:0;top:5.5px;width:12px;height:1.2px;background:var(--th-accent,#1740D8);transition:transform .25s}
+.fq i::after{transform:rotate(90deg)}
+.fq .open i::after{transform:rotate(0)}
+.fq .an{display:grid;grid-template-rows:0fr;transition:grid-template-rows .3s cubic-bezier(.3,0,.1,1)}
+.fq .open .an{grid-template-rows:1fr}
+.fq .an p{overflow:hidden;margin:0;font-size:16px;line-height:24px;color:var(--th-ink2,#555)}
+.fq .open .an p{padding-bottom:24px}
+@media (hover:hover){.fq button:hover span{color:var(--th-accent,#1740D8)}}
